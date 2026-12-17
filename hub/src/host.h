@@ -40,3 +40,4 @@ bool hub_quitting(void);
 void board_set_backend(const hub_backend_t *b);
 // fbdev: a touch at (fx, fy), each 0..1 across the panel as it is mounted, into the 800x480 frame.
 bool fbdev_map_touch(float fx, float fy, int *x, int *y);
+float hub_pixel_aspect(void);   // a panel pixel's width / height (1 when square or unknown)

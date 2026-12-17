@@ -5,6 +5,12 @@
 #include <pthread.h>
 #include <stdarg.h>
 #include <string.h>
+#ifdef __linux__
+#include <fcntl.h>
+#include <linux/fb.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#endif
 
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_rgb.h"
@@ -14,7 +20,45 @@
 
 static const char *TAG = "board";
 
-static uint16_t s_fb[BOARD_WIDTH * BOARD_HEIGHT];
+// A panel pixel's width / height: hub.conf pixel_aspect, or (auto) the framebuffer's
+// size in mm. 1 when unknown.
+float hub_pixel_aspect(void)
+{
+    float a = hub_cfg()->pixel_aspect;
+#ifdef __linux__
+    if (a <= 0.0f && !strcmp(hub_cfg()->backend, "fbdev")) {
+        int fd = open(hub_cfg()->fbdev, O_RDONLY | O_CLOEXEC);
+        struct fb_var_screeninfo v;
+        if (fd >= 0 && ioctl(fd, FBIOGET_VSCREENINFO, &v) == 0 && (int)v.width > 0 && (int)v.height > 0 &&
+            v.xres && v.yres) {
+            a = ((float)v.width / v.xres) / ((float)v.height / v.yres);
+        }
+        if (fd >= 0) close(fd);
+    }
+#endif
+    if (a < 0.85f || a > 1.2f) a = 1.0f;   // unknown, or a made-up size
+    if (a > 0.98f && a < 1.02f) a = 1.0f;
+    return a;
+}
+
+// 800 wide, or wider on a panel with wide pixels so the UI fills it with round circles
+// (the backend squeezes it back to the panel's width).
+int hub_board_width(void)
+{
+    static int w;
+    if (!w) {
+        float a = hub_pixel_aspect();
+        int r = hub_cfg()->rotate;
+        if (r == 90 || r == 270) a = 1.0f / a;   // the frame's x runs along the panel's y
+        w = 800;
+        if (a > 1.0f) w = ((int)(800 * a + 1.0f)) & ~1;
+        if (w > BOARD_WIDTH_MAX) w = BOARD_WIDTH_MAX;
+        if (w != 800) ESP_LOGI(TAG, "pixels %.3f wide: UI laid out at %dx%d", a, w, BOARD_HEIGHT);
+    }
+    return w;
+}
+
+static uint16_t s_fb[BOARD_WIDTH_MAX * BOARD_HEIGHT];
 static const hub_backend_t *s_backend;
 static pthread_mutex_t s_touch_lock = PTHREAD_MUTEX_INITIALIZER;
 static bool s_down;

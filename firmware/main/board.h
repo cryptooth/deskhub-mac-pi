@@ -7,7 +7,15 @@
 #include "esp_err.h"
 #include "esp_lcd_types.h"
 
+#ifdef DESKHUB_HOST
+// The Pi hub picks its width at start-up: wider than 800 on panels whose pixels
+// aren't square (the Raspberry Pi 7" display), so the UI fills them and stays round.
+int hub_board_width(void);
+#define BOARD_WIDTH      hub_board_width()
+#define BOARD_WIDTH_MAX  960
+#else
 #define BOARD_WIDTH  800
+#endif
 #define BOARD_HEIGHT 480
 
 esp_err_t board_init(void);

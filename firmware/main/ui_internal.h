@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <time.h>
+#include "board.h"
 #include "hub_model.h"
 #include "lvgl.h"
 
@@ -37,8 +38,8 @@ enum { NAV_LEFT, NAV_RIGHT, NAV_BOTTOM };
 extern int g_nav;
 #define RAIL_W 88                      // side rail width
 #define DOCK_H 68                      // bottom dock height
-#define PAGE_W (g_nav == NAV_BOTTOM ? 800 : 800 - RAIL_W)   // 712 beside the rail
-#define PAGE_H (g_nav == NAV_BOTTOM ? 480 - DOCK_H : 480)   // 412 above the dock
+#define PAGE_W (g_nav == NAV_BOTTOM ? BOARD_WIDTH : BOARD_WIDTH - RAIL_W)   // 712 beside the rail
+#define PAGE_H (g_nav == NAV_BOTTOM ? BOARD_HEIGHT - DOCK_H : BOARD_HEIGHT)   // 412 above the dock
 #define PAD 20
 #define CONTENT_W (PAGE_W - 2 * PAD)   // 672 with a side rail, 760 with the dock
 #define CONTENT_H (PAGE_H - 2 * PAD)   // 440 with a side rail, 372 with the dock

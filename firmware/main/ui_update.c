@@ -37,7 +37,7 @@ static void build(void)
     // A dark scrim over the page, and a card in the middle.
     s_root = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(s_root);
-    lv_obj_set_size(s_root, 800, 480);
+    lv_obj_set_size(s_root, BOARD_WIDTH, BOARD_HEIGHT);
     lv_obj_set_style_bg_color(s_root, lv_color_hex(COL_BG), 0);
     lv_obj_set_style_bg_opa(s_root, LV_OPA_COVER, 0);
     lv_obj_add_flag(s_root, LV_OBJ_FLAG_CLICKABLE);   // nothing behind it reacts

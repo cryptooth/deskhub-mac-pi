@@ -167,7 +167,7 @@ static void build_done(void)
 {
     s_done = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(s_done);
-    lv_obj_set_size(s_done, 800, 480);
+    lv_obj_set_size(s_done, BOARD_WIDTH, BOARD_HEIGHT);
     lv_obj_set_style_bg_color(s_done, lv_color_hex(COL_BG), 0);
     lv_obj_set_style_bg_opa(s_done, LV_OPA_COVER, 0);
     lv_obj_add_flag(s_done, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_HIDDEN);

@@ -478,12 +478,12 @@ static void apply_layout(void)
     int status = 2 * lv_font_get_line_height(g_icon_24) + 8;
     if (g_nav == NAV_BOTTOM) {
         // The same idea across the dock's width (the status icons take ~80 px).
-        int avail = 800 - 28 - 40 - (shown + 2) * RAIL_GAP;
+        int avail = BOARD_WIDTH - 28 - 40 - (shown + 2) * RAIL_GAP;
         int tab_w = shown ? avail / shown : 72;
         if (tab_w > 72) tab_w = 72;
         for (int i = 0; i < PAGE_COUNT; i++) lv_obj_set_size(s_nav[i], tab_w, DOCK_H - 16);
     } else {
-        int avail = 480 - 2 * RAIL_PAD_V - status - (shown + 2) * RAIL_GAP;
+        int avail = BOARD_HEIGHT - 2 * RAIL_PAD_V - status - (shown + 2) * RAIL_GAP;
         int tab_h = shown ? avail / shown : RAIL_TAB_MAX;
         if (tab_h > RAIL_TAB_MAX) tab_h = RAIL_TAB_MAX;
         for (int i = 0; i < PAGE_COUNT; i++) lv_obj_set_size(s_nav[i], 60, tab_h);
@@ -682,15 +682,15 @@ static void build_rail(lv_obj_t *scr)
     lv_obj_remove_flag(rail, LV_OBJ_FLAG_SCROLLABLE);
     if (g_nav == NAV_BOTTOM) {
         // A dock along the bottom: tabs left to right, status icons at the end.
-        lv_obj_set_size(rail, 800, DOCK_H);
-        lv_obj_set_pos(rail, 0, 480 - DOCK_H);
+        lv_obj_set_size(rail, BOARD_WIDTH, DOCK_H);
+        lv_obj_set_pos(rail, 0, BOARD_HEIGHT - DOCK_H);
         lv_obj_set_style_border_side(rail, LV_BORDER_SIDE_TOP, 0);
         lv_obj_set_style_pad_hor(rail, 14, 0);
         lv_obj_set_flex_flow(rail, LV_FLEX_FLOW_ROW);
         lv_obj_set_style_pad_column(rail, RAIL_GAP, 0);
     } else {
-        lv_obj_set_size(rail, RAIL_W, 480);
-        lv_obj_set_pos(rail, g_nav == NAV_RIGHT ? 800 - RAIL_W : 0, 0);
+        lv_obj_set_size(rail, RAIL_W, BOARD_HEIGHT);
+        lv_obj_set_pos(rail, g_nav == NAV_RIGHT ? BOARD_WIDTH - RAIL_W : 0, 0);
         lv_obj_set_style_border_side(rail, g_nav == NAV_RIGHT ? LV_BORDER_SIDE_LEFT : LV_BORDER_SIDE_RIGHT, 0);
         lv_obj_set_style_pad_ver(rail, RAIL_PAD_V, 0);
         lv_obj_set_flex_flow(rail, LV_FLEX_FLOW_COLUMN);

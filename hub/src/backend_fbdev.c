@@ -236,20 +236,12 @@ static bool fbdev_init(void)
     s_rh = (s_rot == 90 || s_rot == 270) ? LW : LH;
     // A panel pixel's width / height. The Raspberry Pi 7" display's are about 7% wider
     // than tall (154 x 86 mm for 800 x 480), which squashes circles; the frame is then
-    // narrowed to match, with thin black bars at the sides.
-    float aspect = hub_cfg()->pixel_aspect;
-    if (aspect <= 0.0f) {
-        aspect = 1.0f;
-        if ((int)s_var.width > 0 && (int)s_var.height > 0) {
-            float a = ((float)s_var.width / s_pw) / ((float)s_var.height / s_ph);
-            if (a > 0.85f && a < 1.2f) aspect = a;   // anything else is a made-up size
-        }
-    }
-    if (aspect > 0.98f && aspect < 1.02f) aspect = 1.0f;
+    // narrowed to match (the UI is laid out wider for this, see hub_board_width).
+    float aspect = hub_pixel_aspect();
     // Fit the frame, in physical units, inside the panel.
     float sy = (float)s_ph / s_rh, sx = (float)s_pw * aspect / s_rw;
     float s = sx < sy ? sx : sy;
-    if (s >= 1.0f && s < 1.05f) s = 1.0f;   // a few spare pixels: just centre it
+    if (s >= 0.99f && s < 1.05f) s = 1.0f;   // a few spare pixels (or one short): fill it
     s_sy = s;
     s_sx = s / aspect;
     s_dw = (int)(s_rw * s_sx + 0.5f);

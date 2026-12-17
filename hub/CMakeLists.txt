@@ -98,7 +98,7 @@ target_link_libraries(deskhub-hub PRIVATE lvgl CURL::libcurl Threads::Threads m)
 target_compile_options(deskhub-hub PRIVATE
   $<$<COMPILE_LANGUAGE:C>:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/hub_host.h>
   $<$<COMPILE_LANGUAGE:C>:-Wall -Wno-unused-function -Wno-format-truncation -Wno-unknown-warning-option>)
-target_compile_definitions(deskhub-hub PRIVATE _GNU_SOURCE _DEFAULT_SOURCE)
+target_compile_definitions(deskhub-hub PRIVATE _GNU_SOURCE _DEFAULT_SOURCE DESKHUB_HOST)
 
 include(CheckSymbolExists)
 set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE -D_DEFAULT_SOURCE)

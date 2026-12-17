@@ -14,7 +14,7 @@ static void place(void)
 {
     lv_obj_update_layout(s_box);
     int w = lv_obj_get_width(s_box), h = lv_obj_get_height(s_box);
-    int room_x = 800 - 40 - w, room_y = 480 - 40 - h;
+    int room_x = BOARD_WIDTH - 40 - w, room_y = BOARD_HEIGHT - 40 - h;
     int x = 20 + (room_x > 0 ? (int)(esp_random() % (uint32_t)room_x) : 0);
     int y = 20 + (room_y > 0 ? (int)(esp_random() % (uint32_t)room_y) : 0);
     lv_obj_set_pos(s_box, x, y);
@@ -61,7 +61,7 @@ void ui_saver_show(bool on)
         if (!on) return;
         s_root = lv_obj_create(lv_layer_top());
         lv_obj_remove_style_all(s_root);
-        lv_obj_set_size(s_root, 800, 480);
+        lv_obj_set_size(s_root, BOARD_WIDTH, BOARD_HEIGHT);
         lv_obj_set_style_bg_color(s_root, lv_color_black(), 0);
         lv_obj_set_style_bg_opa(s_root, LV_OPA_COVER, 0);
         lv_obj_remove_flag(s_root, LV_OBJ_FLAG_SCROLLABLE);

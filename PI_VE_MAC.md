@@ -79,3 +79,14 @@ hub/scripts/run-mac.sh            # 800×480 pencere açılır, token'ı yazar
 - Menü çubuğu simgesi (Windows'taki tepsi simgesi). Ayarlar sayfası tarayıcıdan açılır: `uv run deskhub-config`.
 - Steam oyunları sayfası (Windows kayıt defterine bakıyor).
 - GPU sıcaklığı ve VRAM (Apple Silicon'da ayrı VRAM yok; GPU yükü gösteriliyor).
+
+## Menü çubuğu uygulaması (DeskHub.app)
+
+`macos-app/` içinde, companion'ı senin yerine çalıştıran bir Swift menü çubuğu uygulaması var:
+bağlantı durumu, ekranın canlı görüntüsü (tıklayınca ekrana dokunur), ekran adresi/token
+ayarı, oturum açılışında başlatma ve kayıt penceresi.
+
+```sh
+cd macos-app
+scripts/build-app.sh --install   # ~/Applications/DeskHub.app olarak kurar ve açar
+```

@@ -1,7 +1,8 @@
 """Current Claude plan limits straight from Anthropic.
 
 On unless `[claude] live_limits = false` in config.toml. When on, the companion
-reads the access token that Claude Code saved in ~/.claude/.credentials.json and
+reads the access token that Claude Code saved in ~/.claude/.credentials.json (on
+macOS: the login keychain item "Claude Code-credentials") and
 asks https://api.anthropic.com/api/oauth/usage for the 5-hour and weekly
 percentages, the same lookup Claude's own apps use to draw their usage bars.
 
@@ -90,6 +91,20 @@ def _epoch(iso: str | None) -> int | None:
         return None
 
 
+KEYCHAIN_SERVICE = "Claude Code-credentials"
+
+
+def keychain_credentials() -> str | None:
+    """Claude Code's saved sign-in (the same JSON as .credentials.json) from the macOS
+    login keychain. The first time, macOS asks whether `security` may read it."""
+    try:
+        out = subprocess.run(["/usr/bin/security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
+
+
 class LiveLimits:
     def __init__(self, path: pathlib.Path = CREDENTIALS, renew=None):
         self.path = path
@@ -120,7 +135,15 @@ class LiveLimits:
                 log.info("live Claude limits: %s", msg)
 
     def _read(self):
-        """(access token, expiry, file mtime) from the credentials file."""
+        """(access token, expiry, file mtime) from the credentials file. On macOS Claude
+        Code keeps them in the login keychain instead; there the third value is a stand-in
+        that changes when the saved sign-in does."""
+        if sys.platform == "darwin" and not self.path.exists():
+            text = keychain_credentials()
+            if text is None:
+                raise OSError("no Claude Code sign-in in the keychain")
+            oauth = json.loads(text).get("claudeAiOauth") or {}
+            return oauth.get("accessToken"), (oauth.get("expiresAt") or 0) / 1000, hash(text)
         st = self.path.stat()
         oauth = json.loads(self.path.read_text(encoding="utf-8")).get("claudeAiOauth") or {}
         return oauth.get("accessToken"), (oauth.get("expiresAt") or 0) / 1000, st.st_mtime

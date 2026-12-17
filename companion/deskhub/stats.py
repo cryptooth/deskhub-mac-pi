@@ -1,6 +1,7 @@
 """CPU, RAM, GPU (NVIDIA via NVML), network and disk usage."""
 import logging
 import os
+import sys
 import time
 
 import psutil
@@ -11,13 +12,17 @@ log = logging.getLogger(__name__)
 
 
 def _cpu_name() -> str:
+    if sys.platform == "darwin":
+        from .macos import cpu_name
+
+        return ascii_fold(cpu_name(), 40)
     try:
         import winreg
 
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
                             r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
             name = winreg.QueryValueEx(k, "ProcessorNameString")[0]
-    except OSError:
+    except (ImportError, OSError):
         import platform
 
         name = platform.processor()
@@ -33,9 +38,18 @@ class Stats:
         self._net = psutil.net_io_counters()
         self._t = time.monotonic()
         self._cpu_name = _cpu_name()
-        self._drive = os.environ.get("SystemDrive", "C:") + "\\"
+        self._drive = os.environ.get("SystemDrive", "C:") + "\\" if sys.platform == "win32" else "/"
         self._gpu = None
         self._gpu_name = ""
+        self._mac_gpu = None
+        if sys.platform == "darwin":
+            from .macos import MacGPU
+
+            gpu = MacGPU()
+            if gpu.name:
+                self._mac_gpu = gpu
+                self._gpu_name = ascii_fold(gpu.name, 40)
+            return
         try:
             import pynvml
 
@@ -69,6 +83,8 @@ class Stats:
             "cpu_name": self._cpu_name,
             "gpu_name": self._gpu_name,
         }
+        if self._mac_gpu is not None:
+            msg.update(self._mac_gpu.sample())
         if self._gpu is not None:
             n = self._nvml
             try:

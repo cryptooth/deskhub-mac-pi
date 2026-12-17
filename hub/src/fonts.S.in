@@ -1,0 +1,35 @@
+/* The firmware's fonts, under the same symbol names ESP-IDF's EMBED_FILES gives them
+   (ui.c refers to them with asm labels, so the names are the same on every system). */
+#if defined(__APPLE__)
+    .section __TEXT,__const
+#else
+    .section .rodata
+#endif
+
+    .balign 16
+    .globl _binary_MaterialIcons_Regular_ttf_start
+_binary_MaterialIcons_Regular_ttf_start:
+    .incbin "@FONT_DIR@/MaterialIcons-Regular.ttf"
+    .globl _binary_MaterialIcons_Regular_ttf_end
+_binary_MaterialIcons_Regular_ttf_end:
+    .byte 0
+
+    .balign 16
+    .globl _binary_Inter_Medium_ttf_start
+_binary_Inter_Medium_ttf_start:
+    .incbin "@FONT_DIR@/Inter-Medium.ttf"
+    .globl _binary_Inter_Medium_ttf_end
+_binary_Inter_Medium_ttf_end:
+    .byte 0
+
+    .balign 16
+    .globl _binary_Inter_SemiBold_ttf_start
+_binary_Inter_SemiBold_ttf_start:
+    .incbin "@FONT_DIR@/Inter-SemiBold.ttf"
+    .globl _binary_Inter_SemiBold_ttf_end
+_binary_Inter_SemiBold_ttf_end:
+    .byte 0
+
+#if defined(__linux__)
+    .section .note.GNU-stack,"",%progbits
+#endif

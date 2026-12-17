@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Desk Hub (Raspberry Pi) settings: city, units, clock, screen and the companion token.
+
+    sudo deskhub-hub-config            # asks each question; Enter keeps the value in brackets
+    sudo deskhub-hub-config --show     # prints the settings (token hidden)
+
+Writes /etc/deskhub/hub.conf and restarts the deskhub-hub service.
+"""
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+CONF = os.environ.get("DESKHUB_CONFIG", "/etc/deskhub/hub.conf")
+ORDER = ["token", "city", "latitude", "longitude", "tz", "fahrenheit", "clock_24h", "screen_off_min",
+         "port", "backend", "fbdev", "touch", "rotate", "touch_swap_xy", "touch_invert_x", "touch_invert_y",
+         "backlight"]
+DEFAULTS = {"token": "", "city": "Istanbul", "latitude": "41.0082", "longitude": "28.9784", "tz": "",
+            "fahrenheit": "no", "clock_24h": "yes", "screen_off_min": "0", "port": "80", "backend": "fbdev",
+            "fbdev": "/dev/fb0", "touch": "auto", "rotate": "0", "touch_swap_xy": "no", "touch_invert_x": "no",
+            "touch_invert_y": "no", "backlight": "auto"}
+COMMENTS = {
+    "token": "Shared secret: the same value goes in the companion's config.toml ([hub] token).",
+    "city": "Weather: the name shown, and where (Open-Meteo).",
+    "tz": "POSIX TZ string; empty = the Pi's own time zone (sudo timedatectl set-timezone ...).",
+    "screen_off_min": "Turn the screen off after this many idle minutes (0 = never).",
+    "backend": "fbdev (the Pi's screen), or headless.",
+    "touch": "auto, or a /dev/input/eventN device.",
+    "rotate": "0, 90, 180 or 270 (an upside-down 7\" screen: 180). Touch follows.",
+    "backlight": "auto, none, or a /sys/class/backlight/<name> folder.",
+}
+
+
+def load() -> dict:
+    vals = dict(DEFAULTS)
+    try:
+        with open(CONF, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = (x.strip() for x in line.split("=", 1))
+                if v[:1] in "\"'" and v[-1:] == v[:1]:
+                    v = v[1:-1]
+                vals[k] = v
+    except FileNotFoundError:
+        pass
+    return vals
+
+
+def save(vals: dict):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    lines = ["# Desk Hub settings. Change with: sudo deskhub-hub-config", ""]
+    for k in ORDER + sorted(set(vals) - set(ORDER)):
+        if k in COMMENTS:
+            lines.append(f"# {COMMENTS[k]}")
+        v = str(vals.get(k, ""))
+        lines.append(f'{k} = "{v}"' if not re.fullmatch(r"-?[\w./:]+", v) else f"{k} = {v}")
+    tmp = CONF + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.chmod(tmp, 0o640)
+    try:
+        shutil.chown(tmp, "root", "deskhub")
+    except (LookupError, PermissionError):
+        pass
+    os.replace(tmp, CONF)
+
+
+def ask(prompt: str, default: str = "") -> str:
+    v = input(f"{prompt} [{default}]: " if default else f"{prompt}: ").strip()
+    return v or default
+
+
+def yes(prompt: str, default: bool) -> bool:
+    while True:
+        v = input(f"{prompt} [{'Y/n' if default else 'y/N'}]: ").strip().lower()
+        if not v:
+            return default
+        if v in ("y", "yes", "e", "evet"):
+            return True
+        if v in ("n", "no", "h", "hayir", "hayır"):
+            return False
+
+
+def truthy(v: str) -> bool:
+    return str(v).lower() in ("y", "yes", "true", "1", "on")
+
+
+def geocode(name: str) -> list[dict]:
+    url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
+        {"name": name, "count": 6, "format": "json"})
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            return json.load(r).get("results") or []
+    except Exception as e:
+        print(f"  (city search failed: {e})")
+        return []
+
+
+def step_city(vals: dict):
+    while True:
+        q = ask("City (e.g. Istanbul, Izmir, Berlin)", vals["city"])
+        # "Kadikoy, Istanbul": search the first part, prefer matches that name the rest.
+        first, _, rest = q.partition(",")
+        found = geocode(first.strip())
+        if rest.strip():
+            r = rest.strip().lower()
+            found.sort(key=lambda p: r not in " ".join(str(p.get(k, "")) for k in ("admin1", "country")).lower())
+        if not found:
+            if q == vals["city"]:
+                return
+            print("  No match; try another spelling.")
+            continue
+        for i, p in enumerate(found, 1):
+            where = ", ".join(x for x in (p.get("admin1"), p.get("country")) if x)
+            print(f"  {i}. {p['name']}, {where}")
+        pick = ask("Which one", "1")
+        if pick.isdigit() and 1 <= int(pick) <= len(found):
+            p = found[int(pick) - 1]
+            vals.update(city=p["name"], latitude=f"{p['latitude']:.4f}", longitude=f"{p['longitude']:.4f}")
+            tz = p.get("timezone")
+            if tz and shutil.which("timedatectl"):
+                cur = subprocess.run(["timedatectl", "show", "-p", "Timezone", "--value"], capture_output=True,
+                                     text=True).stdout.strip()
+                if cur != tz and yes(f"Set the Pi's time zone to {tz} (now {cur or 'unknown'})", True):
+                    subprocess.run(["timedatectl", "set-timezone", tz], check=False)
+            vals["tz"] = ""
+            vals["fahrenheit"] = "yes" if p.get("country_code") == "US" else vals.get("fahrenheit", "no")
+            return
+
+
+def main():
+    if "--show" in sys.argv:
+        for k, v in load().items():
+            print(f"{k} = {'(set)' if k == 'token' and v else v}")
+        return
+    if os.geteuid() != 0 and not os.environ.get("DESKHUB_CONFIG"):
+        sys.exit("Run with sudo: sudo deskhub-hub-config")
+    vals = load()
+    print("Desk Hub settings. Press Enter to keep the value in brackets.\n")
+    step_city(vals)
+    vals["fahrenheit"] = "yes" if yes("Fahrenheit and mph (no = Celsius and km/h)", truthy(vals["fahrenheit"])) else "no"
+    vals["clock_24h"] = "yes" if yes("24-hour clock", truthy(vals["clock_24h"])) else "no"
+    rot = ask("Screen rotation: 0, 90, 180 or 270 (upside down = 180)", vals["rotate"])
+    vals["rotate"] = rot if rot in ("0", "90", "180", "270") else vals["rotate"]
+    off = ask("Screen off after how many idle minutes (0 = never)", vals["screen_off_min"])
+    vals["screen_off_min"] = off if off.isdigit() and int(off) <= 240 else vals["screen_off_min"]
+    if not vals["token"] or vals["token"] == "change-me" or yes("Make a new companion token", False):
+        vals["token"] = secrets.token_urlsafe(18)
+    save(vals)
+    print(f"\nSaved {CONF}.")
+    if shutil.which("systemctl") and subprocess.run(["systemctl", "is-enabled", "--quiet", "deskhub-hub"]).returncode == 0:
+        subprocess.run(["systemctl", "restart", "deskhub-hub"], check=False)
+        print("Restarted the hub.")
+    print(f"\nCompanion token (put it in config.toml, [hub] token):\n  {vals['token']}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print()
+        sys.exit(1)

@@ -11,3 +11,5 @@ backup/
 *.log
 companion/release/build/
 companion/release/dist/
+hub/build/
+hub/build-mac/

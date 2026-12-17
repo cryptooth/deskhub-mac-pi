@@ -34,10 +34,29 @@ def sessions_dir() -> pathlib.Path:
     return pathlib.Path.home() / ".deskhub" / "claude_sessions"
 
 
+def _ppid(pid: int) -> int:
+    """Parent of `pid` (macOS / Linux), through ps so the hook needs no packages."""
+    import subprocess
+
+    out = subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, text=True, timeout=2).stdout
+    if not out.strip():
+        raise OSError("no such process")
+    return int(out.strip())
+
+
 def ancestors(limit: int = MAX_LEVELS) -> list[int]:
-    """Parent process ids, nearest first (Windows only; empty elsewhere)."""
+    """Parent process ids, nearest first."""
     if sys.platform != "win32":
-        return []
+        out, pid = [], os.getpid()
+        while len(out) < limit:
+            try:
+                pid = os.getppid() if pid == os.getpid() else _ppid(pid)
+            except OSError:
+                break
+            if pid <= 1 or pid in out:
+                break
+            out.append(pid)
+        return out
     import ctypes
     from ctypes import wintypes
 

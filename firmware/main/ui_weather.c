@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "icons.h"
-#include "sdkconfig.h"
+#include "hub_config.h"
 
 #ifndef CONFIG_HUB_FAHRENHEIT
 #define CONFIG_HUB_FAHRENHEIT 0

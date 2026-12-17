@@ -1,9 +1,13 @@
 # Copy to config.toml and edit.
 
 [hub]
+# "esp32" (the Waveshare board) or "pi" (deskhub-hub on a Raspberry Pi, or in a Mac window).
+kind = "esp32"
 # The hub's mDNS name (CONFIG_HUB_HOSTNAME + ".local") or its IP address.
+# A hub in a window on this Mac: "localhost:8080".
 host = "deskhub.local"
-# Must match "Companion token" in the firmware's menuconfig.
+# Must match "Companion token" in the firmware's menuconfig, or token in the Pi's
+# /etc/deskhub/hub.conf.
 token = "change-me"
 
 # Only for an installed or portable release: where the Desk Hub repo's firmware

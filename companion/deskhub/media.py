@@ -3,6 +3,7 @@ import datetime as dt
 import io
 import logging
 import struct
+import sys
 import zlib
 
 from PIL import Image
@@ -165,3 +166,7 @@ class Media:
         elif cmd == "seek":
             # Position is in 100 ns ticks.
             await s.try_change_playback_position_async(int(value) * 10_000_000)
+
+
+if sys.platform == "darwin":
+    from .media_mac import MacMedia as Media  # noqa: E402,F811

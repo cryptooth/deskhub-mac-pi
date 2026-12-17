@@ -130,13 +130,26 @@ def run_tile(tile: dict, media=None):
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
         subprocess.Popen(target, shell=True, creationflags=flags)
     elif action == "open":
+        if sys.platform == "darwin":
+            from .macos import open_target
+
+            open_target(target)
+            return None
         path = os.path.expandvars(os.path.expanduser(target))
         os.startfile(path)
+    elif action == "volume" and sys.platform == "darwin":
+        from .macos import volume
+
+        volume(target)
     elif action == "volume":
         _tap({"up": "media_volume_up", "down": "media_volume_down",
               "mute": "media_volume_mute"}[target])
     elif action == "mic":
         raise RuntimeError("mic tiles run on the audio thread")  # see Companion.handle
+    elif action == "lock" and sys.platform == "darwin":
+        from .macos import lock_screen
+
+        lock_screen()
     elif action == "lock":
         ctypes.windll.user32.LockWorkStation()
     elif action == "media" and media is not None:

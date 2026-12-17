@@ -75,7 +75,7 @@ class Tray:
         self.connected = False
         self.tip = "Desk Hub: starting"
         self._icons = {}
-        self._proc = WNDPROC(self._wndproc)
+        self._proc = WNDPROC(self._wndproc) if sys.platform == "win32" else None
         self._ready = threading.Event()
 
     # ---- public, from any thread -------------------------------------------

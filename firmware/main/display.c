@@ -11,7 +11,7 @@
 #include "lvgl.h"
 #include "nvs.h"
 #include <time.h>
-#include "sdkconfig.h"
+#include "hub_config.h"
 #include "ui.h"
 
 static const char *TAG = "display";
@@ -125,7 +125,7 @@ static void touch_cb(lv_indev_t *indev, lv_indev_data_t *data)
 // and a touch brings it back for a minute.
 static int s_night_start = -1, s_night_end = -1;   // minutes after midnight; -1 = no night mode
 static int s_night_mode = PC_SLEEP_OFF;
-static int s_screen_off_min = CONFIG_HUB_SCREEN_OFF_MIN;
+static int s_screen_off_min;   // CONFIG_HUB_SCREEN_OFF_MIN, then NVS (display_start)
 static int s_dark_mode = PC_SLEEP_NONE;            // what the board is doing now
 static int64_t s_dark_eval_us;                     // when that was last worked out
 
@@ -307,6 +307,7 @@ esp_err_t display_start(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
     s_last_activity_us = esp_timer_get_time();
+    s_screen_off_min = CONFIG_HUB_SCREEN_OFF_MIN;
     load_night();
 
     lv_init();

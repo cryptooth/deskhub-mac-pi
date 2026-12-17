@@ -38,7 +38,8 @@ class POWERBROADCAST_SETTING(ctypes.Structure):
 
 
 LRESULT = ctypes.c_ssize_t
-WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
+# Windows only: elsewhere ctypes has no WINFUNCTYPE (and start() returns False).
+WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM) if sys.platform == "win32" else ctypes.c_void_p
 
 
 class WNDCLASSW(ctypes.Structure):
@@ -66,9 +67,16 @@ class PowerWatch:
     def __init__(self, on_change: Callable[[bool], None]):
         self.on_change = on_change
         self.asleep: bool | None = None
-        self._proc = WNDPROC(self._wndproc)  # kept referenced for the window's lifetime
+        self._proc = WNDPROC(self._wndproc) if sys.platform == "win32" else None  # kept referenced for the window's lifetime
 
     def start(self) -> bool:
+        if sys.platform == "darwin":
+            from .macos import watch_display
+
+            self._stop = threading.Event()
+            threading.Thread(target=watch_display, args=(self._set, self._stop), name="pc-power",
+                             daemon=True).start()
+            return True
         if sys.platform != "win32":
             return False
         threading.Thread(target=self._run, name="pc-power", daemon=True).start()

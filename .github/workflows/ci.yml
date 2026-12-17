@@ -35,3 +35,27 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync
       - run: uv run python tests/run_all.py
+
+  hub:
+    name: Pi / Mac hub (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Packages (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - name: Packages (macOS)
+        if: runner.os == 'macOS'
+        run: brew install sdl2
+      - run: cmake -S hub -B hub/build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build hub/build -j 4
+      - name: Smoke test (headless, screenshot)
+        run: |
+          hub/build/deskhub-hub --backend headless --port 8099 --set token=ci --set state_dir=$RUNNER_TEMP/hub &
+          sleep 3
+          curl -fsS localhost:8099/
+          curl -fsS -o shot.bmp "localhost:8099/screenshot?token=ci"
+          test "$(wc -c < shot.bmp)" -gt 1000000

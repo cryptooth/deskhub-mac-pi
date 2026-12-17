@@ -51,6 +51,10 @@ _instance_mutex = None
 def single_instance() -> bool:
     """True if no other companion runs for this user (a named Windows mutex)."""
     global _instance_mutex
+    if sys.platform == "darwin":
+        from .macos import single_instance as mac_single_instance
+
+        return mac_single_instance()
     if sys.platform != "win32":
         return True
     import ctypes
@@ -64,6 +68,10 @@ def single_instance() -> bool:
 def release_instance():
     """Let another companion start (before restarting this one)."""
     global _instance_mutex
+    if sys.platform == "darwin":
+        from .macos import release_instance as mac_release
+
+        mac_release()
     if _instance_mutex:
         import ctypes
 
@@ -272,7 +280,7 @@ class Companion:
         return pick_ai(self.agent, claude, codex, antigravity)
 
     async def tiles_loop(self):
-        """Light up toggle tiles (mic and speaker mute) to match Windows."""
+        """Light up toggle tiles (mic and speaker mute) to match the computer."""
         while True:
             await self.refresh_lit()
             await asyncio.sleep(1)
@@ -697,6 +705,8 @@ def main():
 
             if settings:
                 webbrowser.open(settings.url)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", str(path.resolve())])
             else:
                 os.startfile(path.resolve())
 

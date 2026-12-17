@@ -15,26 +15,28 @@
 #include "hub_model.h"
 #include "icons.h"
 #include "net.h"
-#include "sdkconfig.h"
+#include "hub_config.h"
 #include "ui.h"
 
 static const char *TAG = "weather";
 
 #define BODY_MAX (24 * 1024)
 
-#if CONFIG_HUB_FAHRENHEIT
-#define UNITS "&temperature_unit=fahrenheit&wind_speed_unit=mph"
-#else
-#define UNITS "&wind_speed_unit=kmh"
-#endif
+// Built at start (weather_start), so the location and units can also come from
+// a config file read at run time (the Raspberry Pi / macOS hub).
+static char URL[512];
 
-static const char *URL =
-    "https://api.open-meteo.com/v1/forecast?latitude=" CONFIG_HUB_LATITUDE
-    "&longitude=" CONFIG_HUB_LONGITUDE
-    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m"
-    "&hourly=temperature_2m,weather_code,precipitation_probability"
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-    "&timezone=auto&timeformat=unixtime&forecast_days=6&forecast_hours=24" UNITS;
+static void build_url(void)
+{
+    snprintf(URL, sizeof(URL),
+             "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
+             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m"
+             "&hourly=temperature_2m,weather_code,precipitation_probability"
+             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+             "&timezone=auto&timeformat=unixtime&forecast_days=6&forecast_hours=24%s",
+             CONFIG_HUB_LATITUDE, CONFIG_HUB_LONGITUDE,
+             CONFIG_HUB_FAHRENHEIT ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "&wind_speed_unit=kmh");
+}
 
 const char *weather_icon(int code, bool is_day)
 {
@@ -206,6 +208,7 @@ static void weather_task(void *arg)
 
 void weather_start(void)
 {
+    build_url();
     xTaskCreatePinnedToCore(weather_task, "weather", 8192, NULL, 3, NULL, 0);
 }
 

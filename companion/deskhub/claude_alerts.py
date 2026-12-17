@@ -124,6 +124,10 @@ class ClaudeAlerts:
 
 def foreground_pid() -> int:
     """Process id that owns the window in front, or 0."""
+    if sys.platform == "darwin":
+        from .macos import frontmost_pid
+
+        return frontmost_pid()
     if sys.platform != "win32":
         return 0
     import ctypes
@@ -141,6 +145,10 @@ def foreground_pid() -> int:
 
 def focus_pids(pids: list[int]) -> str:
     """Bring the window of the first process in `pids` that owns one to the front."""
+    if sys.platform == "darwin":
+        from .macos import focus_pids as mac_focus
+
+        return mac_focus(pids)
     if sys.platform != "win32":
         return "not supported on this OS"
     import ctypes

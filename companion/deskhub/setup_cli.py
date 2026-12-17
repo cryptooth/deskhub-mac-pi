@@ -1029,7 +1029,7 @@ TOPICS = {
                   ["claude", "codex", "antigravity"]),
     "alerts":    ("waiting alerts only", []),
     "flash":     ("build the firmware and install it on the board", []),
-    "startup":   ("start the companion with Windows", []),
+    "startup":   ("start the companion when you sign in (Windows or macOS)", []),
 }
 FIRMWARE_TOPICS = {"wifi", "weather", "clock"}
 
@@ -1051,7 +1051,41 @@ def topics_help() -> str:
     return "\n".join(lines)
 
 
+def hub_kind(config_path: pathlib.Path) -> str:
+    """"esp32" (the Waveshare board) or "pi" (deskhub-hub on a Raspberry Pi or a Mac)."""
+    return str(section(config_path, "hub").get("kind", "esp32")).lower()
+
+
+def step_hub_kind(config_path: pathlib.Path) -> str:
+    heading("Which hub")
+    print("esp32: the Waveshare ESP32-S3 board, built and flashed from here.\n"
+          "pi:    deskhub-hub on a Raspberry Pi (or a Mac window), installed with hub/scripts/install-pi.sh.")
+    current = hub_kind(config_path)
+    while True:
+        kind = ask("Hub (esp32 or pi)", current).strip().lower()
+        if kind in ("esp32", "pi"):
+            break
+    save_section(config_path, "hub", {"kind": kind})
+    return kind
+
+
+def step_pi_hub(config_path: pathlib.Path):
+    """The Pi hub keeps its own city, units and token in /etc/deskhub/hub.conf."""
+    step_hub(config_path)
+    heading("Hub token")
+    print("install-pi.sh printed the hub's token (also: sudo grep token /etc/deskhub/hub.conf on the Pi).")
+    current = str(section(config_path, "hub").get("token", ""))
+    token = ask("Token", "" if current == "change-me" else current).strip()
+    if token:
+        save_section(config_path, "hub", {"token": token})
+    print("City, units and the clock are set on the Pi: sudo deskhub-hub-config")
+
+
 def run_topic(topic: str, config_path: pathlib.Path, firmware: pathlib.Path, raw_word: str = ""):
+    if hub_kind(config_path) == "pi" and (topic in FIRMWARE_TOPICS or topic == "flash"):
+        print("This hub is a Raspberry Pi: change Wi-Fi, city, units and the clock on the Pi\n"
+              "(sudo deskhub-hub-config), and update it with: sudo deskhub-hub-update")
+        return
     sdk = firmware / "sdkconfig"
     if topic in FIRMWARE_TOPICS:
         cfg = sdk.read_text(encoding="utf-8") if sdk.is_file() else ""
@@ -1098,6 +1132,20 @@ def run_topic(topic: str, config_path: pathlib.Path, firmware: pathlib.Path, raw
               "uv run python -m deskhub).")
 
 
+def companion_steps(config_path: pathlib.Path):
+    step_calendars(config_path)
+    step_printers(config_path)
+    step_media_servers(config_path)
+    step_games(config_path)
+    step_shortcuts(config_path)
+    step_pages(config_path)
+    step_home(config_path)
+    step_display(config_path)
+    step_internet(config_path)
+    step_github(config_path)
+    step_ai(config_path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], epilog=topics_help(),
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1129,6 +1177,12 @@ def main():
 
     print("Desk Hub setup. Press Enter to keep the value shown in brackets.\n"
           "To change one thing later, run: uv run deskhub-setup <topic> (see --help).")
+    if step_hub_kind(config_path) == "pi":
+        step_pi_hub(config_path)
+        companion_steps(config_path)
+        step_startup(config_path)
+        print("\nStart the companion (uv run python -m deskhub) to connect to the hub.")
+        return
     cfg = step_wifi(cfg)
     cfg, country = step_location(cfg)
     cfg = step_units(cfg, country)
@@ -1137,17 +1191,7 @@ def main():
     sdk.write_text(cfg, encoding="utf-8")
     print(f"\nSaved hub settings to {sdk}.")
 
-    step_calendars(config_path)
-    step_printers(config_path)
-    step_media_servers(config_path)
-    step_games(config_path)
-    step_shortcuts(config_path)
-    step_pages(config_path)
-    step_home(config_path)
-    step_display(config_path)
-    step_internet(config_path)
-    step_github(config_path)
-    step_ai(config_path)
+    companion_steps(config_path)
 
     step_flash(firmware, config_path, board_token)
     step_startup(config_path)
@@ -1155,13 +1199,14 @@ def main():
 
 
 def step_startup(config_path: pathlib.Path):
-    heading("Start with Windows")
+    system = "macOS" if sys.platform == "darwin" else "Windows"
+    heading(f"Start with {system}")
     from . import install_startup as startup
 
     was = startup.installed()
-    print("The companion can start by itself, hidden, each time you sign in to Windows\n"
+    print(f"The companion can start by itself, hidden, each time you sign in to {system}\n"
           "(its log goes to ~/.deskhub/companion.log).")
-    if yes("Start the companion with Windows", True):
+    if yes(f"Start the companion with {system}", True):
         try:
             startup.install(config_path)
             print(f"Done. It starts at your next sign-in. Undo with: {startup.command()} --remove")
@@ -1169,7 +1214,7 @@ def step_startup(config_path: pathlib.Path):
             print(f"Couldn't add the login shortcut ({e}). Try: {startup.command()}")
     elif was:
         startup.remove()
-        print("Removed: it no longer starts with Windows.")
+        print(f"Removed: it no longer starts with {system}.")
 
 
 if __name__ == "__main__":

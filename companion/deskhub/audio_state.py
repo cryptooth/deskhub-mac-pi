@@ -97,11 +97,19 @@ def set_muted(flow: int, muted: bool) -> bool:
 
 def toggle_mic() -> bool | None:
     """Flip the default microphone's mute; returns the new state."""
+    if sys.platform == "darwin":
+        return _mac().toggle_mic()
     now = is_muted(E_CAPTURE)
     if now is None:
         return None
     set_muted(E_CAPTURE, not now)
     return not now
+
+
+def _mac():
+    from . import macos
+
+    return macos
 
 
 def com_thread():
@@ -111,6 +119,8 @@ def com_thread():
 
 
 def read_states() -> dict[str, bool]:
+    if sys.platform == "darwin":
+        return _mac().read_states()
     out = {}
     for name, flow in (("speaker_mute", E_RENDER), ("mic_mute", E_CAPTURE)):
         m = is_muted(flow)

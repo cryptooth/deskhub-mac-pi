@@ -70,7 +70,8 @@ struct MenuView: View {
                 .foregroundStyle(.secondary)
             }
         }
-        .aspectRatio(preview.pixelSize.width / max(preview.pixelSize.height, 1), contentMode: .fit)
+        // A fixed size: inside the menu panel an aspect ratio alone lets it shrink to nothing.
+        .frame(width: 312, height: 312 * preview.pixelSize.height / max(preview.pixelSize.width, 1))
         .help("Ekranın canlı görüntüsü. Tıkladığınız yere dokunulur.")
     }
 

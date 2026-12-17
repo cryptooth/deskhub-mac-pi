@@ -44,6 +44,7 @@ sorar, servisi kurar ve sonunda **adresi ve token'ı** yazar. Bir kere `sudo reb
 | Güncelle | `sudo deskhub-hub-update` |
 | Log | `journalctl -u deskhub-hub -f` |
 | Ekran ters | `hub.conf` → `rotate = 180` |
+| Daireler basık/yayvan | `hub.conf` → `pixel_aspect = 1.074` (7" ekran; varsayılan `auto`, ekranın mm ölçüsünden) |
 | Dokunmatik ters/yanlış eksen | `touch_invert_x`, `touch_invert_y`, `touch_swap_xy` |
 
 Touch Display 2 (720×1280) gibi farklı bir ekranda 800×480 arayüz döndürülüp sığacak

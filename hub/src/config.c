@@ -66,12 +66,18 @@ static void set_defaults(void)
         return true;                                                                    \
     }
 
+#define FLOAT(field)                                                                    \
+    if (!strcmp(key, #field)) {                                                         \
+        c->field = !strcmp(val, "auto") ? 0.0f : (float)atof(val);                      \
+        return true;                                                                    \
+    }
+
 bool hub_cfg_set(const char *key, const char *val)
 {
     hub_config_t *c = &s_cfg;
     STR(token) STR(hostname) STR(tz) STR(city) STR(latitude) STR(longitude)
     BOOL(fahrenheit) BOOL(clock_24h) INT(screen_off_min)
-    INT(port) STR(backend) STR(fbdev) STR(touch) INT(rotate)
+    INT(port) STR(backend) STR(fbdev) STR(touch) INT(rotate) FLOAT(pixel_aspect)
     BOOL(touch_swap_xy) BOOL(touch_invert_x) BOOL(touch_invert_y)
     STR(backlight) INT(window_scale) STR(state_dir)
     return false;
@@ -161,5 +167,6 @@ void hub_cfg_load(const char *explicit_path)
     mkdirs(c->state_dir);
     if (c->rotate % 90 != 0) c->rotate = 0;
     c->rotate = ((c->rotate % 360) + 360) % 360;
+    if (c->pixel_aspect < 0.5f || c->pixel_aspect > 2.0f) c->pixel_aspect = 0.0f;   // auto
     if (c->window_scale < 1 || c->window_scale > 3) c->window_scale = 1;
 }

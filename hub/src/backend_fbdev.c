@@ -30,10 +30,11 @@ static int s_pw, s_ph, s_bpp, s_stride;
 static struct fb_var_screeninfo s_var;
 static int s_rot;
 static int s_rw, s_rh;          // the frame's size once rotated
-static float s_scale;
+static float s_sx, s_sy;        // frame -> panel scale, per axis (panels with non-square pixels)
 static int s_ox, s_oy;          // where the scaled frame starts on the panel
 static int s_dw, s_dh;          // the scaled frame's size on the panel
 static int *s_col_r, *s_row_r;  // panel column/row -> rotated frame column/row
+static uint8_t *s_col_w;        // weight (0..255) of the next frame column, for smooth horizontal scaling
 static bool s_identity;
 static bool s_on = true;
 static int s_tty = -1;
@@ -73,6 +74,17 @@ static inline uint32_t pack(uint16_t c)
     b = (b << 3) | (b >> 2);
     return (r >> (8 - s_var.red.length)) << s_var.red.offset | (g >> (8 - s_var.green.length)) << s_var.green.offset |
            (b >> (8 - s_var.blue.length)) << s_var.blue.offset;
+}
+
+// a + (b - a) * w / 255, per RGB565 channel.
+static inline uint16_t blend565(uint16_t a, uint16_t b, unsigned w)
+{
+    unsigned ra = a >> 11, ga = (a >> 5) & 63, ba = a & 31;
+    unsigned rb = b >> 11, gb = (b >> 5) & 63, bb = b & 31;
+    unsigned r = (ra * (255 - w) + rb * w + 127) / 255;
+    unsigned g = (ga * (255 - w) + gb * w + 127) / 255;
+    unsigned bl = (ba * (255 - w) + bb * w + 127) / 255;
+    return (uint16_t)(r << 11 | g << 5 | bl);
 }
 
 static inline void put(uint8_t *dst, uint16_t c)
@@ -134,8 +146,9 @@ static void fbdev_present(int x1, int y1, int x2, int y2)
     rotate(x2, y2, &bx, &by);
     int rx1 = ax < bx ? ax : bx, rx2 = ax < bx ? bx : ax;
     int ry1 = ay < by ? ay : by, ry2 = ay < by ? by : ay;
-    int px1 = (int)floorf(rx1 * s_scale), px2 = (int)ceilf((rx2 + 1) * s_scale) - 1;
-    int py1 = (int)floorf(ry1 * s_scale), py2 = (int)ceilf((ry2 + 1) * s_scale) - 1;
+    int px1 = (int)floorf(rx1 * s_sx), px2 = (int)ceilf((rx2 + 1) * s_sx) - 1;
+    int py1 = (int)floorf(ry1 * s_sy), py2 = (int)ceilf((ry2 + 1) * s_sy) - 1;
+    if (px1 > 0) px1--;   // a blended column also takes from its left neighbour
     if (px2 >= s_dw) px2 = s_dw - 1;
     if (py2 >= s_dh) py2 = s_dh - 1;
     for (int py = py1; py <= py2; py++) {
@@ -144,7 +157,13 @@ static void fbdev_present(int x1, int y1, int x2, int y2)
         for (int px = px1; px <= px2; px++, dst += bytes) {
             int lx, ly;
             unrotate(s_col_r[px], ry, &lx, &ly);
-            put(dst, fb[(size_t)ly * LW + lx]);
+            uint16_t c = fb[(size_t)ly * LW + lx];
+            unsigned w = s_col_w[px];
+            if (w) {
+                unrotate(s_col_r[px] + 1, ry, &lx, &ly);
+                c = blend565(c, fb[(size_t)ly * LW + lx], w);
+            }
+            put(dst, c);
         }
     }
 }
@@ -153,7 +172,7 @@ bool fbdev_map_touch(float fx, float fy, int *x, int *y)
 {
     if (!s_mem) return false;
     float px = fx * s_pw - s_ox, py = fy * s_ph - s_oy;
-    int rx = (int)(px / s_scale), ry = (int)(py / s_scale);
+    int rx = (int)(px / s_sx), ry = (int)(py / s_sy);
     if (rx < 0) rx = 0;
     if (ry < 0) ry = 0;
     if (rx >= s_rw) rx = s_rw - 1;
@@ -215,20 +234,49 @@ static bool fbdev_init(void)
     s_rot = hub_cfg()->rotate;
     s_rw = (s_rot == 90 || s_rot == 270) ? LH : LW;
     s_rh = (s_rot == 90 || s_rot == 270) ? LW : LH;
-    float sx = (float)s_pw / s_rw, sy = (float)s_ph / s_rh;
-    s_scale = sx < sy ? sx : sy;
-    if (s_scale >= 1.0f && s_scale < 1.05f) s_scale = 1.0f;   // a few spare pixels: just centre it
-    s_dw = (int)(s_rw * s_scale);
-    s_dh = (int)(s_rh * s_scale);
+    // A panel pixel's width / height. The Raspberry Pi 7" display's are about 7% wider
+    // than tall (154 x 86 mm for 800 x 480), which squashes circles; the frame is then
+    // narrowed to match, with thin black bars at the sides.
+    float aspect = hub_cfg()->pixel_aspect;
+    if (aspect <= 0.0f) {
+        aspect = 1.0f;
+        if ((int)s_var.width > 0 && (int)s_var.height > 0) {
+            float a = ((float)s_var.width / s_pw) / ((float)s_var.height / s_ph);
+            if (a > 0.85f && a < 1.2f) aspect = a;   // anything else is a made-up size
+        }
+    }
+    if (aspect > 0.98f && aspect < 1.02f) aspect = 1.0f;
+    // Fit the frame, in physical units, inside the panel.
+    float sy = (float)s_ph / s_rh, sx = (float)s_pw * aspect / s_rw;
+    float s = sx < sy ? sx : sy;
+    if (s >= 1.0f && s < 1.05f) s = 1.0f;   // a few spare pixels: just centre it
+    s_sy = s;
+    s_sx = s / aspect;
+    s_dw = (int)(s_rw * s_sx + 0.5f);
+    s_dh = (int)(s_rh * s_sy + 0.5f);
+    if (s_dw > s_pw) s_dw = s_pw;
+    if (s_dh > s_ph) s_dh = s_ph;
     s_ox = (s_pw - s_dw) / 2;
     s_oy = (s_ph - s_dh) / 2;
-    s_identity = s_rot == 0 && s_scale == 1.0f;
+    s_identity = s_rot == 0 && s_dw == s_rw && s_dh == s_rh;
     s_col_r = malloc(sizeof(int) * (size_t)s_dw);
+    s_col_w = malloc((size_t)s_dw);
     s_row_r = malloc(sizeof(int) * (size_t)s_dh);
-    for (int i = 0; i < s_dw; i++) s_col_r[i] = (int)(i / s_scale) < s_rw ? (int)(i / s_scale) : s_rw - 1;
-    for (int i = 0; i < s_dh; i++) s_row_r[i] = (int)(i / s_scale) < s_rh ? (int)(i / s_scale) : s_rh - 1;
-    ESP_LOGI(TAG, "%s: %dx%d, %d bpp; frame rotated %d, scale %.2f at %d,%d", dev, s_pw, s_ph, s_bpp, s_rot,
-             s_scale, s_ox, s_oy);
+    for (int i = 0; i < s_dw; i++) {
+        // Panel column i's centre, in frame columns; blend the two it falls between.
+        float f = (i + 0.5f) * s_rw / s_dw - 0.5f;
+        if (f < 0) f = 0;
+        int c = (int)f;
+        if (c >= s_rw - 1) { s_col_r[i] = s_rw - 1; s_col_w[i] = 0; continue; }
+        s_col_r[i] = c;
+        s_col_w[i] = (uint8_t)((f - c) * 255.0f + 0.5f);
+    }
+    for (int i = 0; i < s_dh; i++) {
+        int r = (int)((i + 0.5f) * s_rh / s_dh);
+        s_row_r[i] = r < s_rh ? r : s_rh - 1;
+    }
+    ESP_LOGI(TAG, "%s: %dx%d, %d bpp; frame rotated %d, pixel aspect %.3f, shown %dx%d at %d,%d", dev, s_pw,
+             s_ph, s_bpp, s_rot, aspect, s_dw, s_dh, s_ox, s_oy);
 
     claim_tty();
     // Clear the whole panel (the borders around a frame that doesn't fill it).

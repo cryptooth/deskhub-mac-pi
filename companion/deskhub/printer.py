@@ -95,6 +95,9 @@ class PrinterState:
         self.data: dict = {}
         self.last_data = 0.0
         self.connected = False
+        # Bambu printers send next to nothing while idle; a live MQTT link (keepalive
+        # 30 s) then counts as online however long ago the last report came.
+        self.quiet_ok = False
         self.lock = threading.Lock()
 
     def merge(self, report: dict, now: float | None = None):
@@ -155,7 +158,7 @@ class PrinterState:
         now = time.monotonic() if now is None else now
         with self.lock:
             d = copy.deepcopy(self.data)
-            fresh = self.connected and self.last_data and now - self.last_data <= STALE_S
+            fresh = self.connected and self.last_data and (self.quiet_ok or now - self.last_data <= STALE_S)
         if not fresh:
             return offline_message(name, model)
         base = {"name": ascii_fold(name, 24), "model": model}
@@ -187,6 +190,7 @@ class Worker(threading.Thread):
         self.factory = client_factory
         self.host, self.port, self.tls = host, port, tls
         self.state = PrinterState()
+        self.state.quiet_ok = True
         self.stop_event = threading.Event()
         self.next_push = 0.0
         self.client = None

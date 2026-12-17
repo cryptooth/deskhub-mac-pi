@@ -136,6 +136,10 @@ st.connected = True
 check(st.message("x", "", now=160)["state"] == "RUNNING", "fresh within 60s")
 check(st.message("x", "", now=160.5)["state"] == "OFFLINE" and not st.message("x", "", now=170)["online"],
       "stale -> OFFLINE")
+st.quiet_ok = True   # a Bambu link: an idle printer goes quiet but stays online
+check(st.message("x", "", now=1000)["online"], "quiet but connected Bambu -> online")
+st.connected = False
+check(st.message("x", "", now=1000)["state"] == "OFFLINE", "quiet Bambu, link down -> OFFLINE")
 check(pr.model_of({"serial": "01P00A1"}) == "P1S" and pr.model_of({"serial": "094X"}) == "H2D", "model from serial")
 
 # ---- pages ----------------------------------------------------------------------

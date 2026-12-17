@@ -42,7 +42,12 @@ echo "built $ROOT/build/DeskHub.app"
 if [[ "${1:-}" == "--install" ]]; then
   DEST="$HOME/Applications"
   mkdir -p "$DEST"
-  pkill -x DeskHub 2>/dev/null || true
+  # Quit politely so the app stops its companion (a bare SIGTERM would orphan it).
+  if pgrep -x DeskHub >/dev/null; then
+    osascript -e 'tell application id "com.sweetdock.deskhub" to quit' >/dev/null 2>&1 || true
+    for _ in $(seq 1 30); do pgrep -x DeskHub >/dev/null || break; sleep 0.1; done
+    pkill -x DeskHub 2>/dev/null || true
+  fi
   rm -rf "$DEST/DeskHub.app"
   ditto --norsrc --noextattr "$APP" "$DEST/DeskHub.app"
   open "$DEST/DeskHub.app"

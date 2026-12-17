@@ -139,6 +139,15 @@ def antigravity_quota_check(path, args):
     return {"message": f"Remaining quota — {summary}.", "antigravity": _antigravity_probe(), "limits": limits}
 
 
+def _mac_terminal(argv: list[str], cwd: str):
+    """Run a command in a new Terminal.app window (macOS), so it can ask questions."""
+    import shlex
+    line = f"cd {shlex.quote(cwd)} && " + " ".join(shlex.quote(a) for a in argv)
+    script = line.replace("\\", "\\\\").replace('"', '\\"')
+    subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{script}"',
+                      "-e", 'tell application "Terminal" to activate'])
+
+
 def antigravity_agy_terminal(path, args):
     """Open PowerShell to install `agy` (if missing) and launch `agy` for Google sign-in."""
     from ..antigravity_live import find_agy
@@ -154,6 +163,8 @@ def antigravity_agy_terminal(path, args):
                   'if (Test-Path $agy) { & $agy } else { agy }')
         subprocess.Popen(["powershell", "-NoExit", "-Command", ps],
                          creationflags=subprocess.CREATE_NEW_CONSOLE)
+    elif sys.platform == "darwin":
+        _mac_terminal([agy or "agy"], str(pathlib.Path.home()))
     else:
         subprocess.Popen([agy or "agy"])
     return {"message": ("Opened `agy` in a terminal window. Complete Google sign-in if prompted, then click 'Test agy quota'."
@@ -497,9 +508,13 @@ def open_terminal(path, args):
     cmd = tools.get(str(args.get("tool")))
     if not cmd:
         raise ActionError("unknown tool")
-    subprocess.Popen([str(console_python()), "-m", cmd[0], "--config", str(path), *cmd[1:]],
-                     cwd=str(pathlib.Path(path).parent),
-                     creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == "win32" else 0)
+    argv = [str(console_python()), "-m", cmd[0], "--config", str(path), *cmd[1:]]
+    cwd = str(pathlib.Path(path).parent)
+    if sys.platform == "darwin":
+        _mac_terminal(argv, cwd)   # the companion has no terminal of its own to ask in
+    else:
+        subprocess.Popen(argv, cwd=cwd,
+                         creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == "win32" else 0)
     return {"message": "Opened in a new window. Reload this page when you're done there."}
 
 

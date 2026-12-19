@@ -96,3 +96,7 @@ DeskHub.app ayarlarında adres `localhost:8080` ve aynı token.
 durumu, ekranın canlı görüntüsü (tıklayınca ekrana dokunur), ekran adresi/token ayarı, oturum
 açılışında başlatma ve kayıt penceresi; arkada ekrana giden her şey (istatistik, takvim, çalan
 müzik, kısayollar, AI limitleri, yazıcı, internet, GitHub, oyunlar) ve ayar sayfası.
+
+## Kasa (3D baskı)
+
+Resmi 7" ekran + Pi 3 A+ için 20° yatık kama kasa: `~/Documents/Projeler/CLAUDE/3D-Tasarim/tasarimlar/deskhub-pi-kasa` (build.py, baski/*.stl, NOTLAR.md).

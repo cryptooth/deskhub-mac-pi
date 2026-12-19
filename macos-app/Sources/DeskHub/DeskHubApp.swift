@@ -33,6 +33,15 @@ struct DeskHubApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // One DeskHub at a time: a second copy (e.g. opened from build/ or Spotlight)
+        // would only find the companion taken. Leave the running one in charge.
+        let me = ProcessInfo.processInfo.processIdentifier
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .filter { $0.processIdentifier != me }
+        if !others.isEmpty {
+            NSApp.terminate(nil)
+            return
+        }
         Task { @MainActor in
             if AppSettings.autoStart { Companion.shared.start() }
         }

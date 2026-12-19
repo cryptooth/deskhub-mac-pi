@@ -38,6 +38,11 @@ const icon = (name, cls) => h("span", { class: "mi" + (cls ? " " + cls : ""), "a
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dirtySections = () => Object.keys(SECTION_NAMES).filter((s) => !same(cur[s], orig[s]));
+// Wording for the computer the companion runs on ("PC" on Windows, "Mac" on a Mac).
+const PC = () => meta?.platform?.computer || "PC";
+const STORE = () => meta?.platform?.secret_store || "Windows credential store";
+const ICON_NAME = () => meta?.platform?.companion_icon || "tray icon";
+const isMac = () => !!meta?.platform?.mac;
 const pageLabel = (id) => meta.pages.find((p) => p.id === id)?.label ?? id;
 const widgetMeta = (id) => meta.widgets.find((w) => w.id === id);
 
@@ -69,6 +74,7 @@ function changed() {
   document.getElementById("dirty").textContent =
     dirty.length ? "Unsaved: " + dirty.map((s) => SECTION_NAMES[s]).join(", ") : "";
   for (const a of document.querySelectorAll(".sections a")) {
+    if (a.dataset.section === "board") a.hidden = meta.platform?.hub_kind === "pi";
     a.querySelector(".changed")?.remove();
     if (dirty.includes(a.dataset.section)) a.append(h("span", { class: "changed", title: "Unsaved changes" }, "•"));
   }
@@ -440,13 +446,13 @@ function renderPages() {
     if (id === "stats") {
       list.append(h("li", { class: "sub" + (on ? "" : " hidden-page") },
         h("input", { type: "checkbox", checked: netOn && cur.services.internet, disabled: !on,
-                     "aria-label": "Show Internet on the PC stats page",
+                     "aria-label": `Show Internet on the ${PC()} stats page`,
                      onchange: (e) => update(() => {
                        cur.pages.enabled = e.target.checked ? withNet(tabs) : tabs;
                        cur.services.internet = e.target.checked;
                      }) }),
         icon("public"), "Internet",
-        h("span", { class: "hint" }, "a view on PC stats: latency, outages, speed tests")));
+        h("span", { class: "hint" }, `a view on ${PC()} stats: latency, outages, speed tests`)));
     }
   });
   const navLabels = { left: "Left", right: "Right", bottom: "Bottom" };
@@ -594,7 +600,7 @@ function renderTiles() {
   }
   return [
     h("h2", {}, "Shortcuts"),
-    h("p", { class: "lead" }, `Buttons on the Shortcuts page that do something on this PC. Up to ${meta.max_tiles}; 2, 4, 6, 8, 12 or 16 make an even grid. Drag a tile to change the order.`),
+    h("p", { class: "lead" }, `Buttons on the Shortcuts page that do something on this ${PC()}. Up to ${meta.max_tiles}; 2, 4, 6, 8, 12 or 16 make an even grid. Drag a tile to change the order.`),
     h("div", { class: "tiles-layout" }, grid, renderTileForm()),
     problemList("tiles"),
   ];
@@ -610,7 +616,7 @@ function renderDisplay() {
   const nightText = { screen_off: "Screen off", clock: "Clock" };
   return [
     h("h2", {}, "Screen and night"),
-    h("h3", {}, "While the PC's display is asleep"),
+    h("h3", {}, `While the ${PC()}'s display is asleep`),
     h("div", { class: "radios" }, meta.pc_sleep.map((m) => h("label", {},
       h("input", { type: "radio", name: "pcs", checked: d.pc_sleep === m, onchange: () => update(() => { d.pc_sleep = m; }) }),
       sleepText[m] ?? m))),
@@ -623,7 +629,7 @@ function renderDisplay() {
     h("h3", {}, "Night mode"),
     h("label", { class: "toggle" },
       h("input", { type: "checkbox", checked: !!d.night, onchange: (e) => setNight(e.target.checked ? "23:00" : "", "07:00") }),
-      "Go dark every night, whether or not the PC is on"),
+      `Go dark every night, whether or not the ${PC()} is on`),
     d.night ? h("div", { class: "row", style: { display: "flex", gap: "14px", marginTop: "12px" } },
       h("label", { class: "field" }, h("span", {}, "From"),
         h("input", { type: "time", value: start, onchange: (e) => setNight(e.target.value, end) })),

@@ -213,7 +213,9 @@ class CustomGames:
             return False
         target = os.path.expandvars(os.path.expanduser(g["launch"]))
         log.info("launching custom game %r: %s", g["name"], target)
-        if "://" in target or os.path.exists(target):
+        if sys.platform == "darwin" and ("://" in target or os.path.exists(target)):
+            subprocess.Popen(["open", target])
+        elif "://" in target or os.path.exists(target):
             os.startfile(target)
         else:
             flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0

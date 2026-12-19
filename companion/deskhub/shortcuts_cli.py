@@ -9,6 +9,7 @@ order and any comments. Restart the companion afterwards to send the new buttons
 import argparse
 import pathlib
 import re
+import sys
 import textwrap
 
 import tomlkit
@@ -28,14 +29,17 @@ ICONS = [
 ]
 
 # action: (what it does, what the target is, the choices for it or None for free text)
+MAC = sys.platform == "darwin"
 ACTIONS = {
-    "keys":   ("press a key combination", "Keys, e.g. ctrl+shift+m, win+shift+s or f13", None),
-    "run":    ("run a program or command", "Program or command, e.g. wt.exe or code C:\\Code\\project", None),
+    "keys":   ("press a key combination", "Keys, e.g. cmd+shift+4, cmd+space or f13" if MAC
+               else "Keys, e.g. ctrl+shift+m, win+shift+s or f13", None),
+    "run":    ("run a program or command", "Command, e.g. open -a Safari or shortcuts run \"My shortcut\"" if MAC
+               else "Program or command, e.g. wt.exe or code C:\\Code\\project", None),
     "open":   ("open a file, folder or URL", "File, folder or URL, e.g. ~/Downloads or https://...", None),
     "media":  ("play/pause, next or previous track", "Which", ["toggle", "next", "prev"]),
     "volume": ("volume up, down or mute", "Which", ["up", "down", "mute"]),
-    "mic":    ("mute or unmute the microphone in Windows", None, None),
-    "lock":   ("lock the PC", None, None),
+    "mic":    ("mute or unmute the microphone" + ("" if MAC else " in Windows"), None, None),
+    "lock":   ("lock the Mac" if MAC else "lock the PC", None, None),
 }
 
 # A first icon for each action (and media/volume target), so most tiles need no choice.

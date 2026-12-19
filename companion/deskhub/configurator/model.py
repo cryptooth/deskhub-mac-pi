@@ -4,6 +4,7 @@ written back with tomlkit so comments and the layout of the file survive.
 Only sections the page changed are rewritten; everything else is left as it was.
 """
 import re
+import sys
 
 import tomlkit
 from ..media_server import configured_media
@@ -51,13 +52,32 @@ SERVICES = {
 }
 
 
-def meta() -> dict:
+COMPUTER = "Mac" if sys.platform == "darwin" else "PC"
+
+
+def _pc(text):
+    """Labels written for Windows: "PC" becomes "Mac" on a Mac."""
+    return re.sub(r"\bPC\b", COMPUTER, text) if isinstance(text, str) else text
+
+
+def platform_info(cfg: dict | None = None) -> dict:
+    mac = sys.platform == "darwin"
+    hub = (cfg or {}).get("hub", {}) if isinstance((cfg or {}).get("hub"), dict) else {}
+    return {"computer": COMPUTER, "mac": mac, "windows": sys.platform == "win32",
+            "secret_store": "macOS Keychain" if mac else "Windows credential store" if sys.platform == "win32"
+            else "system credential store",
+            "companion_icon": "DeskHub menu-bar icon" if mac else "tray icon",
+            "hub_kind": str(hub.get("kind", "esp32")).lower()}
+
+
+def meta(cfg: dict | None = None) -> dict:
     """Everything the page needs to draw its choices."""
     return {
-        "pages": [{"id": p, "label": "Home" if p == "home" else PAGE_LABELS[p], "icon": PAGE_ICONS[p]}
+        "platform": platform_info(cfg),
+        "pages": [{"id": p, "label": "Home" if p == "home" else _pc(PAGE_LABELS[p]), "icon": PAGE_ICONS[p]}
                   for p in ALL_PAGES],
         "nav": list(NAV_POSITIONS),
-        "widgets": [{"id": w, "label": HOME_WIDGETS[w], "icon": WIDGET_ICONS[w],
+        "widgets": [{"id": w, "label": _pc(HOME_WIDGETS[w]), "icon": WIDGET_ICONS[w],
                      "widths": list(HOME_SIZES[w][0]), "heights": list(HOME_SIZES[w][1])} for w in HOME_WIDGETS],
         "grid": {"cols": GRID_COLS, "rows": GRID_ROWS},
         "icons": ICONS,
@@ -70,7 +90,7 @@ def meta() -> dict:
         "night_style": list(NIGHT_STYLES),
         "agents": list(AGENTS),
         "github_colors": list(GITHUB_COLORS),
-        "presets": [p["name"] for p in _presets()],
+        "presets": [] if sys.platform == "darwin" else [p["name"] for p in _presets()],   # Windows games
         "printer_types": printer_types(),
     }
 

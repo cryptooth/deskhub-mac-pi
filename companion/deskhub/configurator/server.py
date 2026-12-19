@@ -93,7 +93,7 @@ class Configurator:
     def state(self) -> dict:
         text = self.config_path.read_text(encoding="utf-8")
         cfg = tomllib.loads(text)
-        return {"meta": model.meta(), "state": model.read(cfg), "version": file_version(text),
+        return {"meta": model.meta(cfg), "state": model.read(cfg), "version": file_version(text),
                 "live": self.on_apply is not None, "can_restart": self.on_restart is not None,
                 "path": str(self.config_path)}
 

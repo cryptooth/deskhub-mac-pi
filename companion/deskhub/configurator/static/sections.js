@@ -60,7 +60,7 @@ function restartBar() {
   return h("div", { class: "notice" },
     h("p", {}, "Some changes take effect when the companion restarts."),
     canRestart ? h("button", { type: "button", class: "primary", onclick: restartCompanion }, "Restart the companion")
-      : h("p", { class: "hint" }, live ? "Restart it from the tray icon." : "Start the companion to use them."));
+      : h("p", { class: "hint" }, live ? `Restart it from the ${ICON_NAME()}.` : "Start the companion to use them."));
 }
 
 async function restartCompanion() {
@@ -76,7 +76,7 @@ async function restartCompanion() {
       if ((await api("/api/ping")).status === 200) { await load(); toast("The companion restarted."); return; }
     } catch { /* not back yet */ }
   }
-  toast("The companion hasn't come back. Check the tray icon.", true);
+  toast(`The companion hasn't come back. Check the ${ICON_NAME()}.`, true);
 }
 
 function colorPick(obj, key) {
@@ -101,10 +101,10 @@ function renderBoard() {
       h("section", { class: "panel fw" },
         h("h3", {}, "Firmware folder"),
         h("p", { class: "hint" }, "This copy of Desk Hub came without the firmware's source, which these settings are built into. " +
-          "If you have the Desk Hub repo on this PC, point to it here. Building also needs ESP-IDF 5.5."),
+          `If you have the Desk Hub repo on this ${PC()}, point to it here. Building also needs ESP-IDF 5.5.`),
         b.folder ? h("p", { class: "error" }, `There's no firmware at ${b.folder}.`) : null,
         h("div", { class: "form-row end" },
-          field("Repo or firmware folder", textInput(ui, "fwFolder", { placeholder: "C:\\Code\\deskhub",
+          field("Repo or firmware folder", textInput(ui, "fwFolder", { placeholder: isMac() ? "~/Code/deskhub" : "C:\\Code\\deskhub",
             onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); saveFirmwareFolder(); } } })),
           h("button", { type: "button", class: "primary", onclick: saveFirmwareFolder }, "Use this folder")))];
   }
@@ -132,7 +132,7 @@ function renderBoard() {
         "Fahrenheit and mph"),
       h("label", { class: "toggle" }, h("input", { type: "checkbox", checked: b.h24, onchange: (e) => { b.h24 = e.target.checked; } }),
         "24-hour clock"),
-      h("p", { class: "hint" }, "Idle screen timeout, PC sleep and night mode are on the Screen and night tab (no firmware build needed)."),
+      h("p", { class: "hint" }, `Idle screen timeout, ${PC()} sleep and night mode are on the Screen and night tab (no firmware build needed).`),
       h("div", { class: "panel-foot" },
         h("p", { class: "hint" }, `Firmware at ${b.folder}`),
         h("button", { type: "button", class: "primary", onclick: saveBoard }, "Save firmware settings"))),
@@ -144,7 +144,7 @@ function renderBoard() {
       h("details", { open: !!ui.flashOpen, ontoggle: (e) => { ui.flashOpen = e.target.open; } },
         h("summary", {}, "USB options"),
         h("div", { class: "form-row end" },
-          field("COM port", textInput(ui, "flashPort", { placeholder: "COM5", class: "short" })),
+          field(isMac() ? "Serial port" : "COM port", textInput(ui, "flashPort", { placeholder: isMac() ? "/dev/cu.usbmodem1101" : "COM5", class: isMac() ? "" : "short" })),
           h("label", { class: "toggle tall" }, h("input", { type: "checkbox", checked: ui.flashUsb, onchange: (e) => { ui.flashUsb = e.target.checked; } }),
             "Use USB even when Wi-Fi works")),
         h("p", { class: "hint" }, "Leave the port empty to find the plugged-in board by itself.")),
@@ -237,7 +237,7 @@ function renderCalendars() {
   } else {
     form = [
       h("p", { class: "hint" }, "Apple needs an app-specific password: account.apple.com > Sign-In and Security > App-Specific Passwords. " +
-        "It goes in the Windows credential store, not config.toml."),
+        `It goes in the ${STORE()}, not config.toml.`),
       h("div", { class: "form-row" }, field("Apple ID email", textInput(c, "user")), field("App-specific password", secretInput(c, "password"))),
       c.found ? h("div", { class: "field" }, h("span", { class: "hint" }, "Calendars to show"),
         h("div", { class: "checks" }, c.found.map((name) => h("label", { class: "toggle" },
@@ -306,7 +306,7 @@ function renderPrinters() {
         return field(f.prompt + (f.required ? "" : " (optional)"), textInput(p.fields, f.key));
       })) : null,
       spec.secret_prompt ? h("div", { class: "form-row" }, field(spec.secret_prompt + (spec.secret_required ? "" : " (optional)"),
-        secretInput(p, "secret"), "Kept in the Windows credential store.")) : null,
+        secretInput(p, "secret"), `Kept in the ${STORE()}.`)) : null,
       h("div", { class: "form-row" }, field("Name (optional)", textInput(p, "name")),
         spec.type !== "bambu_lan" ? field("Model shown on the board (optional)", textInput(p, "model")) : null),
       p.failed ? h("p", { class: "error" }, p.failed) : null,
@@ -317,7 +317,7 @@ function renderPrinters() {
   }
   return [
     h("h2", {}, "3D printers"),
-    h("p", { class: "lead" }, "Up to 4 printers in any mix. Passwords, API keys and access codes go in the Windows credential store."),
+    h("p", { class: "lead" }, `Up to 4 printers in any mix. Passwords, API keys and access codes go in the ${STORE()}.`),
     list,
     h("h3", {}, "Add a printer"),
     field("Brand", h("select", { onchange: (e) => { Object.assign(p, { type: e.target.value, fields: {}, failed: "" }); render(); } },
@@ -346,35 +346,41 @@ function renderGames() {
                          launch: sg.launch || "", windows: null });
       render();
     } }, `${w.title.slice(0, 60)}  (${w.process})`)) : [h("p", { class: "hint" }, "No windows open.")]) : null;
+  // Steam (read from the Windows registry), the built-in game list (Windows programs) and
+  // picking a game's window are Windows-only; a Mac matches games by process name.
+  const win = !!meta.platform?.windows;
   return [
     h("h2", {}, "Games"),
-    h("h3", {}, "Steam"),
-    check("Show Steam games: what you're playing and your recent games", "steam"),
-    s.steam ? keyRow("Steam Web API key", "steam", "Adds friends in game and total playtime. Get one at steamcommunity.com/dev/apikey.",
+    win ? h("h3", {}, "Steam") : null,
+    win ? check("Show Steam games: what you're playing and your recent games", "steam") : null,
+    win && s.steam ? keyRow("Steam Web API key", "steam", "Adds friends in game and total playtime. Get one at steamcommunity.com/dev/apikey.",
                      "steam_key", "steam_key_set", "steam_key_remove", "key") : null,
-    h("h3", {}, "Built-in games"),
-    check("Recognize popular games that aren't on Steam (League of Legends, VALORANT, Fortnite, Minecraft…)", "presets"),
-    s.presets ? h("details", {}, h("summary", {}, `Leave some out (${s.presets_disabled.length} left out)`),
+    win ? h("h3", {}, "Built-in games") : null,
+    !win ? null : check("Recognize popular games that aren't on Steam (League of Legends, VALORANT, Fortnite, Minecraft…)", "presets"),
+    win && s.presets ? h("details", {}, h("summary", {}, `Leave some out (${s.presets_disabled.length} left out)`),
       h("div", { class: "checks" }, meta.presets.map((name) => h("label", { class: "toggle" },
         h("input", { type: "checkbox", checked: !s.presets_disabled.includes(name),
                      onchange: (e) => setSvc("presets_disabled", e.target.checked ? s.presets_disabled.filter((x) => x !== name)
                                                                               : [...s.presets_disabled, name]) }), name)))) : null,
     problemList("services"),
     h("h3", {}, "Your own games"),
-    h("p", { class: "hint" }, "Emulators, modpacks, games from other launchers. Start the game, then pick its window."),
+    h("p", { class: "hint" }, win ? "Emulators, modpacks, games from other launchers. Start the game, then pick its window."
+      : "Emulators, modpacks, games from any launcher. Start the game, then find its process name in Activity Monitor."),
     list,
     h("div", { class: "panel" },
-      h("div", { class: "actions-row" }, h("button", { type: "button", onclick: async () => {
+      win ? h("div", { class: "actions-row" }, h("button", { type: "button", onclick: async () => {
         const r = await act("windows", {}, true);
         if (r) { g.windows = r.windows; render(); }
-      } }, "Pick from open windows")),
+      } }, "Pick from open windows")) : null,
       wins,
       h("div", { class: "form-row" }, field("Name on the board", textInput(g, "name")),
-        field("Window title contains (optional)", textInput(g, "title"))),
+        win ? field("Window title contains (optional)", textInput(g, "title")) : null),
       h("div", { class: "form-row" },
-        field("Program file names, comma separated (Task Manager > Details)", textInput(g, "process", { placeholder: "javaw.exe" })),
+        field(win ? "Program file names, comma separated (Task Manager > Details)" : "Process names, comma separated (Activity Monitor)",
+          textInput(g, "process", { placeholder: win ? "javaw.exe" : "java" })),
         !g.title ? field("Command line contains (optional)", textInput(g, "match", { placeholder: "minecraft" })) : null),
-      field("What tapping it opens (optional)", textInput(g, "launch", { placeholder: "a program, shortcut or URL" })),
+      field("What tapping it opens (optional)", textInput(g, "launch", { placeholder: win ? "a program, shortcut or URL"
+        : "an app, file or URL, e.g. /Applications/Minecraft.app" })),
       field("Cover picture (optional)", textInput(g, "image", { placeholder: "a file path or https URL" })),
       h("div", { class: "actions-row" }, h("button", { type: "button", class: "primary", onclick: async () => {
         if (await act("game_add", { name: g.name, title: g.title, process: g.process, match: g.match, launch: g.launch, image: g.image }))
@@ -383,7 +389,7 @@ function renderGames() {
   ];
 }
 
-// A credential kept in the Windows credential store: saved or not, add or remove.
+// A credential kept in the OS credential store: saved or not, add or remove.
 let statusAsked = false;
 function loadStatus() {
   if (!statusAsked) {
@@ -396,7 +402,7 @@ function loadStatus() {
 function keyRow(label, slot, hint, statusKey, setAction, removeAction, argName) {
   if (!ui.status) return loadStatus();
   if (ui.status[statusKey]) {
-    return h("div", { class: "form-row" }, h("p", { class: "hint align-end" }, `${label}: saved in the Windows credential store.`),
+    return h("div", { class: "form-row" }, h("p", { class: "hint align-end" }, `${label}: saved in the ${STORE()}.`),
       h("button", { type: "button", class: "align-end", onclick: async () => {
         if (confirm(`Remove the ${label}?`) && await act(removeAction)) { ui.status[statusKey] = false; render(); }
       } }, "Remove"));
@@ -415,7 +421,7 @@ function renderServices() {
   const hooks = ui.status?.hooks;
   const cx = ui.status?.codex;
   const cxHint = !cx ? null
-    : !cx.found ? `Not found at ${cx.path}. Run Codex on this PC or set its folder below.`
+    : !cx.found ? `Not found at ${cx.path}. Run Codex on this ${PC()} or set its folder below.`
     : cx.sessions ? `Detected ${cx.sessions} session${cx.sessions === 1 ? "" : "s"} in ${cx.path} (${cx.today_tokens.toLocaleString()} tokens today).`
     : `Folder found at ${cx.path}, waiting for your first Codex session.`;
   const ag = ui.status?.antigravity;

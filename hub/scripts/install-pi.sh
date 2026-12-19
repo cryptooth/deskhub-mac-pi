@@ -102,9 +102,8 @@ Desk Hub is running.
   Address:  $(hostname).local  (or $IP)
   Token:    $TOKEN
 
-On your Mac, in deskhub/companion:
-  uv run deskhub-setup        (choose "pi", then the address and the token above)
-  uv run python -m deskhub
+On your Mac: open DeskHub.app (macos-app/scripts/build-app.sh --install),
+then Settings: kind "Raspberry Pi", the address and the token above.
 
 Settings: sudo deskhub-hub-config   Logs: journalctl -u deskhub-hub -f   Update: sudo deskhub-hub-update
 DONE

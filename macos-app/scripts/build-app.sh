@@ -22,6 +22,10 @@ cp "$BIN" "$APP/Contents/MacOS/DeskHub"
 cp "$HOOK" "$APP/Contents/MacOS/deskhub-hook"   # Claude Code hook command
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
+# The settings page (served by the app) and the board's fonts for its preview.
+rm -rf "$APP/Contents/Resources/settings" && cp -R Resources/settings "$APP/Contents/Resources/settings"
+mkdir -p "$APP/Contents/Resources/settings/fonts"
+cp ../firmware/main/fonts/*.ttf ../firmware/main/fonts/*.txt "$APP/Contents/Resources/settings/fonts/"
 
 # AppIcon.icns from the 1024 px master.
 ICONSET=$STAGE/AppIcon.iconset

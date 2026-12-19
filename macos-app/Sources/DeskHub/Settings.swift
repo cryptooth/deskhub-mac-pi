@@ -52,6 +52,7 @@ enum AppSettings {
 /// The settings page the companion serves on 127.0.0.1 (it advertises port and token here).
 enum CompanionSettingsPage {
     static var url: URL? {
+        if let u = SettingsServer.shared.url { return u }
         let file = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".deskhub/configurator.json")
         guard let data = try? Data(contentsOf: file),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

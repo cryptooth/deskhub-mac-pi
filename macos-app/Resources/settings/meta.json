@@ -1,0 +1,402 @@
+{
+ "platform": {
+  "computer": "Mac",
+  "mac": true,
+  "windows": false,
+  "secret_store": "macOS Keychain",
+  "companion_icon": "DeskHub menu-bar icon",
+  "hub_kind": "pi"
+ },
+ "pages": [
+  {
+   "id": "home",
+   "label": "Home",
+   "icon": "home"
+  },
+  {
+   "id": "stats",
+   "label": "Mac stats",
+   "icon": "insights"
+  },
+  {
+   "id": "ai",
+   "label": "AI agent usage",
+   "icon": "auto_awesome"
+  },
+  {
+   "id": "calendar",
+   "label": "Calendar",
+   "icon": "event"
+  },
+  {
+   "id": "weather",
+   "label": "Weather",
+   "icon": "wb_sunny"
+  },
+  {
+   "id": "media",
+   "label": "Now playing",
+   "icon": "music_note"
+  },
+  {
+   "id": "printer",
+   "label": "3D printer",
+   "icon": "view_in_ar"
+  },
+  {
+   "id": "shortcuts",
+   "label": "Shortcuts",
+   "icon": "grid_view"
+  },
+  {
+   "id": "timer",
+   "label": "Timer",
+   "icon": "timer"
+  },
+  {
+   "id": "games",
+   "label": "Games",
+   "icon": "sports_esports"
+  },
+  {
+   "id": "internet",
+   "label": "Internet (a view on the Stats page)",
+   "icon": "public"
+  },
+  {
+   "id": "github",
+   "label": "GitHub contributions",
+   "icon": "commit"
+  }
+ ],
+ "nav": [
+  "left",
+  "right",
+  "bottom"
+ ],
+ "widgets": [
+  {
+   "id": "clock",
+   "label": "Clock and date",
+   "icon": "schedule",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "ai",
+   "label": "AI usage",
+   "icon": "auto_awesome",
+   "widths": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "events",
+   "label": "Up next (calendar)",
+   "icon": "event",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "weather",
+   "label": "Weather",
+   "icon": "wb_sunny",
+   "widths": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "media",
+   "label": "Now playing",
+   "icon": "music_note",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "stats",
+   "label": "Mac stats",
+   "icon": "insights",
+   "widths": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "printer",
+   "label": "3D print progress",
+   "icon": "view_in_ar",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "game",
+   "label": "Game",
+   "icon": "sports_esports",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "internet",
+   "label": "Internet",
+   "icon": "public",
+   "widths": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1
+   ]
+  },
+  {
+   "id": "github",
+   "label": "GitHub contributions",
+   "icon": "commit",
+   "widths": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "heights": [
+    1,
+    2
+   ]
+  }
+ ],
+ "grid": {
+  "cols": 5,
+  "rows": 3
+ },
+ "icons": [
+  "home",
+  "insights",
+  "memory",
+  "speed",
+  "music_note",
+  "event",
+  "calendar_today",
+  "wb_sunny",
+  "cloud",
+  "grid_view",
+  "apps",
+  "wifi",
+  "computer",
+  "desktop_windows",
+  "play_arrow",
+  "pause",
+  "skip_next",
+  "skip_previous",
+  "volume_up",
+  "volume_down",
+  "volume_off",
+  "mic",
+  "mic_off",
+  "lock",
+  "photo_camera",
+  "screenshot_monitor",
+  "terminal",
+  "code",
+  "public",
+  "folder",
+  "keyboard",
+  "power_settings_new",
+  "schedule",
+  "timer",
+  "mail",
+  "chat",
+  "sports_esports",
+  "rocket_launch",
+  "bolt",
+  "star",
+  "favorite",
+  "settings",
+  "refresh",
+  "dark_mode",
+  "headphones",
+  "videocam",
+  "movie",
+  "developer_board",
+  "lan",
+  "shuffle",
+  "repeat"
+ ],
+ "actions": [
+  {
+   "id": "keys",
+   "help": "press a key combination",
+   "target": "Keys, e.g. cmd+shift+4, cmd+space or f13",
+   "choices": null
+  },
+  {
+   "id": "run",
+   "help": "run a program or command",
+   "target": "Command, e.g. open -a Safari or shortcuts run \"My shortcut\"",
+   "choices": null
+  },
+  {
+   "id": "open",
+   "help": "open a file, folder or URL",
+   "target": "File, folder or URL, e.g. ~/Downloads or https://...",
+   "choices": null
+  },
+  {
+   "id": "media",
+   "help": "play/pause, next or previous track",
+   "target": "Which",
+   "choices": [
+    "toggle",
+    "next",
+    "prev"
+   ]
+  },
+  {
+   "id": "volume",
+   "help": "volume up, down or mute",
+   "target": "Which",
+   "choices": [
+    "up",
+    "down",
+    "mute"
+   ]
+  },
+  {
+   "id": "mic",
+   "help": "mute or unmute the microphone",
+   "target": null,
+   "choices": null
+  },
+  {
+   "id": "lock",
+   "help": "lock the Mac",
+   "target": null,
+   "choices": null
+  },
+  {
+   "id": "shortcut",
+   "help": "run a shortcut from the Shortcuts app (e.g. one that toggles Focus)",
+   "target": "Shortcut name, as in the Shortcuts app",
+   "choices": null
+  }
+ ],
+ "tile_states": [
+  "auto",
+  "none",
+  "mic_mute",
+  "speaker_mute"
+ ],
+ "default_icon": {
+  "keys": "keyboard",
+  "run": "terminal",
+  "open": "folder",
+  "mic": "mic_off",
+  "lock": "lock",
+  "shortcut": "bolt",
+  "media:toggle": "play_arrow",
+  "media:next": "skip_next",
+  "media:prev": "skip_previous",
+  "volume:up": "volume_up",
+  "volume:down": "volume_down",
+  "volume:mute": "volume_off"
+ },
+ "max_tiles": 16,
+ "pc_sleep": [
+  "screen_off",
+  "clock",
+  "none"
+ ],
+ "night_style": [
+  "screen_off",
+  "clock"
+ ],
+ "agents": [
+  "auto",
+  "claude",
+  "codex",
+  "antigravity"
+ ],
+ "github_colors": [
+  "green",
+  "accent"
+ ],
+ "presets": [],
+ "printer_types": [
+  {
+   "type": "bambu_lan",
+   "menu": "Bambu Lab on the local network (LAN)",
+   "intro": "Needs the printer's IP address and 8-character access code (Settings > WLAN/Network, or Settings > LAN Only Mode) and the serial number (Settings > Device, or the label). Newer firmware only allows this with LAN Only Mode or Developer Mode on.",
+   "default_port": 0,
+   "ask_port": false,
+   "fields": [
+    {
+     "key": "serial",
+     "prompt": "Serial number",
+     "default": "",
+     "required": true
+    }
+   ],
+   "secret_prompt": "Access code",
+   "secret_required": true
+  }
+ ]
+}

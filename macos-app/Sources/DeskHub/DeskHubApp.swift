@@ -43,9 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         Task { @MainActor in
-            // The app holds the hub link itself; Python reaches the hub through it.
             HubBridge.shared.onLink = { link in Companion.shared.link = link }
-            _ = HubBridge.shared.startRelay()
             HubBridge.shared.connectHub()
             MacStats.shared.start()
             MacCalendar.shared.onAccess = { Companion.shared.calendar = $0 }
@@ -57,12 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NetStats.shared.start()
             GitHubContrib.shared.start()
             Games.shared.start()
-            if AppSettings.autoStart { Companion.shared.start() }
+            SettingsServer.shared.start()
         }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        MainActor.assumeIsolated { Companion.shared.stopAndWait() }
+        try? FileManager.default.removeItem(at: URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".deskhub/configurator.json"))
     }
 }
 

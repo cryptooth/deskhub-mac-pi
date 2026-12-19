@@ -1,6 +1,8 @@
 > **Bu depo [zacharyinserra/deskhub](https://github.com/zacharyinserra/deskhub) projesinden (MIT lisansı) türetilmiştir.**
-> Ekranlar, companion ve ESP32 firmware'i orijinal projeye aittir. Bu çatal Raspberry Pi ekranı ve macOS desteği ekler:
-> bkz. [PI_VE_MAC.md](PI_VE_MAC.md). Aşağıdaki metin orijinal README'dir.
+> Ekranlar ve ESP32 firmware'i orijinal projeye aittir. Bu çatal Raspberry Pi ekranı ve macOS desteği ekler:
+> bkz. [PI_VE_MAC.md](PI_VE_MAC.md). Bu çatalda Windows'taki Python companion yok; Mac tarafını Swift ile
+> yazılmış DeskHub.app ([macos-app/](macos-app/README.md)) yapar. Aşağıdaki metin orijinal README'dir
+> (Windows companion'ı ve `uv run` komutları orijinal projede kalır).
 
 # Desk Hub
 

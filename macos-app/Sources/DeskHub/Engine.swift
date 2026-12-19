@@ -143,6 +143,9 @@ final class ConfigStore: @unchecked Sendable {
         (try? FileManager.default.attributesOfItem(atPath: AppSettings.configURL.path))?[.modificationDate] as? Date
     }
 
+    /// Pick up a change made by the app itself right away.
+    func reloadNow() { check() }
+
     private func check() {
         lock.lock()
         guard let m = modDate(), m != stamp else { lock.unlock(); return }

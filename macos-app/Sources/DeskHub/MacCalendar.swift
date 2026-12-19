@@ -4,8 +4,8 @@ import Foundation
 
 /// Step 4 of NATIVE_PLAN.md: the hub's calendar comes from Calendar.app (EventKit),
 /// so every account added on the Mac (iCloud, Google, Exchange, subscriptions) shows
-/// up with no feed links or app passwords. ICS/CalDAV feeds still set up in
-/// config.toml keep working: Python's `events` message is merged in, not dropped.
+/// up with no feed links or app passwords. ICS/CalDAV feeds set up in config.toml
+/// ([[calendar.feeds]], CalendarFeeds.swift) are merged in.
 @MainActor
 final class MacCalendar {
     static let shared = MacCalendar()
@@ -15,13 +15,30 @@ final class MacCalendar {
     var onAccess: ((Access) -> Void)?
 
     private let store = EKEventStore()
-    private var feedEvents: [[String: Any]] = []    // from Python's ICS / CalDAV feeds
-    private var days = 7                             // [calendar] days, as Python reports it
+    private var feedEvents: [[String: Any]] = []    // from the ICS / CalDAV feeds
+    private var days: Int { min(60, max(1, Engine.config.table("calendar").int("days", 7))) }
+    private var feedTimer: Timer?
+    private var feedKey = ""
+    private var started = false
     private var timer: Timer?
     private var pending: DispatchWorkItem?
     private static let maxEvents = 16                // what the hub keeps
 
     func start() {
+        if !started {
+            started = true
+            HubBridge.shared.own("events")
+            HubBridge.shared.onReady { Task { @MainActor in MacCalendar.shared.send() } }
+            ConfigStore.shared.onChange { new, old in
+                Task { @MainActor in
+                    if new.table("calendar").description != old.table("calendar").description { MacCalendar.shared.refreshFeeds() }
+                }
+            }
+            feedTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { _ in
+                Task { @MainActor in MacCalendar.shared.refreshFeeds() }
+            }
+            refreshFeeds()
+        }
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: granted()
         case .notDetermined: requestAccess()
@@ -50,10 +67,6 @@ final class MacCalendar {
     private func granted() {
         guard access != .granted else { return }
         setAccess(.granted)
-        HubBridge.shared.own("events") { data in
-            Task { @MainActor in MacCalendar.shared.mergePython(data) }
-        }
-        HubBridge.shared.onReady { Task { @MainActor in MacCalendar.shared.send() } }
         NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { _ in
             Task { @MainActor in MacCalendar.shared.sendSoon() }
         }
@@ -64,11 +77,22 @@ final class MacCalendar {
         send()
     }
 
-    private func mergePython(_ data: Data) {
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-        feedEvents = obj["events"] as? [[String: Any]] ?? []
-        if let d = obj["days"] as? Int, d > 0 { days = d }
-        send()
+    nonisolated static func refreshSoon() {
+        Task { @MainActor in MacCalendar.shared.refreshFeeds() }
+    }
+
+    /// Feeds are slow (network): fetch them in the background every 15 minutes.
+    func refreshFeeds() {
+        let feeds = Engine.config.table("calendar").tables("feeds")
+        let d = days
+        DispatchQueue.global().async {
+            let now = Date()
+            let ev = feeds.isEmpty ? [] : CalendarFeeds.events(feeds, start: now.addingTimeInterval(-86400), stop: now.addingTimeInterval(Double(d) * 86400))
+            Task { @MainActor in
+                MacCalendar.shared.feedEvents = ev
+                MacCalendar.shared.send()
+            }
+        }
     }
 
     /// Calendar.app saves in bursts: wait a moment so one edit sends one message.
@@ -80,8 +104,10 @@ final class MacCalendar {
     }
 
     func send() {
-        guard access == .granted else { return }
-        var events = feedEvents + macEvents()
+        var events = access == .granted ? macEvents() : []
+        // A feed for an account that is in Calendar.app too: show each event once.
+        let seen = Set(events.map { "\($0["title"] ?? "")@\($0["start"] ?? "")" })
+        events += feedEvents.filter { !seen.contains("\($0["title"] ?? "")@\($0["start"] ?? "")") }
         events.sort {
             let a = ($0["start"] as? Int) ?? 0, b = ($1["start"] as? Int) ?? 0
             if a != b { return a < b }

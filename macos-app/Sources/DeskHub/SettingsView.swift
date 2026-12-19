@@ -6,7 +6,6 @@ struct SettingsView: View {
 
     @State private var repoPath = AppSettings.repoPath
     @State private var hub = HubConfig.load() ?? HubConfig()
-    @State private var autoStart = AppSettings.autoStart
     @State private var launchAtLogin = AppSettings.launchAtLogin
     @State private var legacyAgent = AppSettings.hasLegacyAgent
     @State private var message: String?
@@ -33,12 +32,11 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Companion") {
+            Section("Uygulama") {
                 HStack {
-                    TextField("Proje klasörü", text: $repoPath)
+                    TextField("Proje klasörü (config.toml burada)", text: $repoPath)
                     Button("Seç…") { chooseFolder() }
                 }
-                Toggle("Uygulama açılınca companion'ı başlat", isOn: $autoStart)
                 Toggle("Oturum açılınca DeskHub'ı aç", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in setLogin(on) }
                 if legacyAgent {
@@ -61,7 +59,7 @@ struct SettingsView: View {
 
             HStack {
                 Spacer()
-                Button("Kaydet ve yeniden başlat") { save() }
+                Button("Kaydet ve yeniden bağlan") { save() }
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -76,7 +74,6 @@ struct SettingsView: View {
 
     private func save() {
         AppSettings.repoPath = repoPath
-        AppSettings.autoStart = autoStart
         let config = AppSettings.configURL
         do {
             if !FileManager.default.fileExists(atPath: config.path) {
@@ -87,7 +84,6 @@ struct SettingsView: View {
             try hub.save(to: config)
             message = "Kaydedildi: \(config.path)"
             HubBridge.shared.reconnectHub()
-            companion.restart()
         } catch {
             message = "Kaydedilemedi: \(error.localizedDescription)"
         }

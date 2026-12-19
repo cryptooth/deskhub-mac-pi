@@ -164,6 +164,15 @@ enum Keychain {
         return String(data: d, encoding: .utf8)
     }
 
+    /// Whether an item is there, without reading the secret (no keychain prompt).
+    static func exists(service: String, account: String) -> Bool {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+                                kSecAttrAccount as String: account, kSecReturnAttributes as String: true,
+                                kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: CFTypeRef?
+        return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess
+    }
+
     @discardableResult
     static func set(service: String, account: String, value: String) -> Bool {
         let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,

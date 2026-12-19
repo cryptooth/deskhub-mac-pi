@@ -5,7 +5,7 @@ ESP32 kartı yerine **Raspberry Pi + dokunmatik ekran** ile, Windows yerine **ma
 çalışacak hale getirir. ESP32 sürümü de aynen çalışmaya devam eder.
 
 ```
- Mac (companion, Python)  ──web soket (ws://deskhub.local/ws)──▶  Raspberry Pi (deskhub-hub, C + LVGL)
+ Mac (DeskHub.app, Swift) ──web soket (ws://deskhub.local/ws)──▶  Raspberry Pi (deskhub-hub, C + LVGL)
  CPU/GPU/RAM, Şu an çalan,                                          7" ekrana doğrudan çizer
  takvim, Claude kullanımı,                                          (masaüstü yok), dokunmatik,
  kısayollar, yazıcılar…                                             hava durumu kendisi çeker
@@ -21,9 +21,9 @@ ESP32 kartı yerine **Raspberry Pi + dokunmatik ekran** ile, Windows yerine **ma
   **sdl** (Mac'te pencere, fare = parmak), **headless** (ekransız; `/screenshot` ile bakılır).
 - Ayarlar derleme yerine çalışma anında `/etc/deskhub/hub.conf` dosyasından gelir
   (şehir, birimler, saat, döndürme, token).
-- Companion macOS'ta: Şu an çalan (her uygulama, `media-control` ile; yoksa Music ve Spotify),
+- DeskHub.app macOS'ta: Şu an çalan (her uygulama, `media-control` ile; yoksa Music ve Spotify),
   ekran uykusu, ses/mikrofon kapatma, kısayollar (`open`, ses, kilit), Apple GPU yükü,
-  Claude bekleme uyarısında ilgili uygulamayı öne getirme, girişte başlatma (LaunchAgent).
+  Claude bekleme uyarısında ilgili uygulamayı öne getirme, girişte başlatma.
 
 ## 1. Raspberry Pi (Pi 3B, Raspberry Pi OS Lite 64-bit, resmi 7" ekran)
 
@@ -50,21 +50,28 @@ sorar, servisi kurar ve sonunda **adresi ve token'ı** yazar. Bir kere `sudo reb
 Touch Display 2 (720×1280) gibi farklı bir ekranda 800×480 arayüz döndürülüp sığacak
 şekilde ölçeklenir (`rotate = 90` veya `270`).
 
-## 2. Mac (companion)
+## 2. Mac (DeskHub.app)
+
+Mac tarafı tamamen Swift ile yazılmış bir menü çubuğu uygulamasıdır; Python veya `uv` gerekmez.
 
 ```sh
-brew install uv
-brew tap ungive/media-control && brew install media-control   # Şu an çalan için
-cd deskhub/companion
-uv run deskhub-setup      # "Hub" sorusuna: pi  → adres: deskhub.local, token: Pi'nin yazdığı
-uv run python -m deskhub
+brew tap ungive/media-control && brew install media-control   # Şu an çalan için (yoksa Music ve Spotify)
+cd deskhub/macos-app
+scripts/build-app.sh --install    # /Applications/DeskHub.app olarak kurar ve açar
 ```
 
-Kurulumun son adımı companion'ı girişte gizli başlatır (`~/Library/LaunchAgents/com.deskhub.companion.plist`,
-log: `~/.deskhub/companion.log`). Kapatmak için `uv run deskhub-startup --remove`.
+Menüdeki **Ayarlar…**: ekran türü (Raspberry Pi), adres (`deskhub.local`) ve Pi'nin yazdığı token.
+**Widget ve sayfa ayarları…** tarayıcıda ayar sayfasını açar (sayfalar, Home, kısayollar, takvimler,
+yazıcılar, oyunlar, AI, internet, GitHub). Ayarlar `companion/config.toml`'da durur; şifreler,
+token'lar ve yazıcı erişim kodları macOS Anahtar Zinciri'nde.
 
-İzinler: kısayollardaki tuş kombinasyonları ve "kilitle" için Sistem Ayarları → Gizlilik ve
-Güvenlik → **Erişilebilirlik**'te Terminal'e (veya Python'a) izin verin.
+İzinler (ilk kullanımda macOS sorar):
+- **Takvimler**: ekranın takvimi Takvim uygulamasındaki tüm hesaplardan gelir.
+- **Anahtar Zinciri**: GitHub token'ı, yazıcı erişim kodu, iCloud uygulama şifresi için "Her Zaman İzin Ver".
+- **Erişilebilirlik**: kısayollardaki tuş kombinasyonları için (Sistem Ayarları → Gizlilik ve Güvenlik).
+
+Claude Code uyarıları için kancalar `~/.claude/settings.json`'a ayar sayfasından eklenir
+(AI → "Install hooks"); `DeskHub.app/Contents/MacOS/deskhub-hook` çalıştırırlar.
 
 ## Pi olmadan Mac'te denemek
 
@@ -73,21 +80,19 @@ brew install cmake sdl2
 hub/scripts/run-mac.sh            # 800×480 pencere açılır, token'ı yazar
 ```
 
-`companion/config.toml` içinde `[hub] host = "localhost:8080"` ve aynı token.
+DeskHub.app ayarlarında adres `localhost:8080` ve aynı token.
 
-## macOS'ta henüz olmayanlar
+## macOS'ta olmayanlar
 
-- Menü çubuğu simgesi (Windows'taki tepsi simgesi). Ayarlar sayfası tarayıcıdan açılır: `uv run deskhub-config`.
-- Steam oyunları sayfası (Windows kayıt defterine bakıyor).
-- GPU sıcaklığı ve VRAM (Apple Silicon'da ayrı VRAM yok; GPU yükü gösteriliyor).
+- Steam kütüphanesi (Windows kayıt defterine bakıyor). Oyunlar sayfası config.toml'daki `[[games]]` oyunlarını gösterir.
+- Bambu Lab dışındaki yazıcılar (Klipper, Prusa, OctoPrint…) ve Bambu bulut girişi (e-posta kodu soruyor).
+  Bambu LAN (IP, seri no, erişim kodu) çalışır.
+- Plex / Jellyfin sunucuları.
+- GPU sıcaklığı ve VRAM (Apple Silicon'da ayrı VRAM yok; GPU yükü ve Disk kartı gösteriliyor).
 
-## Menü çubuğu uygulaması (DeskHub.app)
+## DeskHub.app'ın içi
 
-`macos-app/` içinde, companion'ı senin yerine çalıştıran bir Swift menü çubuğu uygulaması var:
-bağlantı durumu, ekranın canlı görüntüsü (tıklayınca ekrana dokunur), ekran adresi/token
-ayarı, oturum açılışında başlatma ve kayıt penceresi.
-
-```sh
-cd macos-app
-scripts/build-app.sh --install   # /Applications/DeskHub.app olarak kurar ve açar
-```
+`macos-app/` (ayrıntılar: [macos-app/README.md](macos-app/README.md)): menü çubuğunda bağlantı
+durumu, ekranın canlı görüntüsü (tıklayınca ekrana dokunur), ekran adresi/token ayarı, oturum
+açılışında başlatma ve kayıt penceresi; arkada ekrana giden her şey (istatistik, takvim, çalan
+müzik, kısayollar, AI limitleri, yazıcı, internet, GitHub, oyunlar) ve ayar sayfası.

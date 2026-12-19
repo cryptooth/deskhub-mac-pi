@@ -1,15 +1,24 @@
 # DeskHub.app (macOS menu bar)
 
-A small Swift app that lives in the menu bar and runs the Python companion
-(`companion/`, `python -m deskhub`) for you:
+The Mac side of Desk Hub, all in Swift (no Python, no `uv`). It holds the hub's
+WebSocket and sends it everything:
 
-- starts it when the app opens, restarts it if it stops, stops it on quit;
-- shows whether the screen is connected (a dot on the icon when it is not);
-- shows the hub's screen live in the menu (click on it to tap the hub);
-- edits `[hub]` host, token and kind in `companion/config.toml`;
-- opens the companion's full settings page (widgets, pages);
-- launch at login (with the app in `~/Applications` or `/Applications`);
-- log window.
+| Board page / widget | Source in the app |
+|---|---|
+| Stats: CPU, GPU, RAM, disk, network, temperature, fans | `MacStats` (host_processor_info, IOAccelerator, IOHID sensors, SMC) |
+| Stats: Internet view, speed test | `NetStats` (TCP probes, speed.cloudflare.com) |
+| Calendar | `MacCalendar` (EventKit: every Calendar.app account) + `CalendarFeeds` (ICS links, iCloud CalDAV in `[[calendar.feeds]]`) |
+| Now playing, cover, media keys | `MacMedia` (`media-control`, or Music/Spotify by AppleScript) |
+| Layout, Home grid, shortcut tiles, display sleep | `Board` |
+| AI: Claude / Codex / Antigravity usage and limits, waiting alerts | `AIUsage`, plus the `deskhub-hook` command for Claude Code hooks |
+| 3D printer (Bambu Lab, LAN or cloud) | `Printers` over MQTT (`MQTT.swift`) |
+| GitHub contributions | `GitHubContrib` (GraphQL, token in the keychain) |
+| Games (`[[games]]` in config.toml) | `Games` |
+| Settings page (browser) | `SettingsServer`, `SettingsModel`, `SettingsActions`; edits config.toml in place with `TOMLEdit` |
+
+Settings live in `companion/config.toml` of the checkout (the app's Settings window picks
+the folder); secrets (GitHub token, printer access codes, iCloud app passwords) in the
+login keychain. The app's log is in the Logs window and `~/.deskhub/deskhub.log`.
 
 ## Build
 
@@ -20,11 +29,14 @@ cd macos-app
 scripts/build-app.sh --install   # builds build.noindex/DeskHub.app, copies it to /Applications, opens it
 ```
 
-The companion itself is set up as before (`cd companion && uv sync`, and
-`brew install ungive/media-control/media-control` for now playing). The app runs
-`companion/.venv/bin/python` when it exists, otherwise `uv run`.
+For now playing from every app: `brew install ungive/media-control/media-control`.
 
-If the companion's own LaunchAgent (`com.deskhub.companion`) is installed, the
-settings window offers to remove it, since the app now does that job.
+The build is signed ad hoc, so macOS treats each new build as a new app: Calendar access
+and keychain "Always Allow" are asked for again after a rebuild.
 
-`scripts/draw_icon.py` (Pillow) draws `Resources/AppIcon-1024.png` and the menu-bar template images.
+If the old Python companion's LaunchAgent (`com.deskhub.companion`) is installed, the
+settings window offers to remove it.
+
+`Resources/settings/` is the settings page (HTML/JS/CSS) and `meta.json`, the page's
+choices (pages, widgets, icons, tile actions). `scripts/draw_icon.py` (Pillow) draws
+`Resources/AppIcon-1024.png` and the menu-bar template images.

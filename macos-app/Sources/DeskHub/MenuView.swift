@@ -80,13 +80,7 @@ struct MenuView: View {
 
     private var controls: some View {
         HStack {
-            if companion.state.isRunning {
-                Button { companion.stop() } label: { Label("Durdur", systemImage: "stop.fill") }
-                Button { companion.restart() } label: { Label("Yeniden başlat", systemImage: "arrow.clockwise") }
-            } else {
-                Button { companion.start() } label: { Label("Başlat", systemImage: "play.fill") }
-                    .keyboardShortcut(.defaultAction)
-            }
+            Button { companion.reconnect() } label: { Label("Yeniden bağlan", systemImage: "arrow.clockwise") }
             Spacer()
         }
         .controlSize(.regular)
@@ -108,7 +102,7 @@ struct MenuView: View {
             MenuRow(title: "Widget ve sayfa ayarları…", symbol: "slider.horizontal.3") {
                 if let url = CompanionSettingsPage.url { NSWorkspace.shared.open(url) }
             }
-            .disabled(!companion.state.isRunning || CompanionSettingsPage.url == nil)
+            .disabled(CompanionSettingsPage.url == nil)
             MenuRow(title: "Kayıtlar", symbol: "text.alignleft") { open("logs") }
             MenuRow(title: "DeskHub'dan çık", symbol: "power") { NSApp.terminate(nil) }
         }

@@ -255,6 +255,9 @@ final class GitHubContrib: @unchecked Sendable {
         }
     }
 
+    /// Ask GitHub again now (a new token was saved).
+    func refresh() { q.async { self.next = 0; self.msgKey = ""; self.poll() } }
+
     private func wanted(_ cfg: [String: Any]) -> Bool {
         cfg.table("github").bool("enabled", true)
             && (Pages.homeGrid(cfg).contains { $0["widget"] as? String == "github" } || Pages.enabled(cfg).contains("github"))

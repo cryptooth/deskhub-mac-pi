@@ -4,7 +4,7 @@
 #   brew install cmake sdl2
 #   hub/scripts/run-mac.sh
 #
-# Then in companion/config.toml: [hub] host = "localhost:8080", token = the one below.
+# Then in DeskHub.app's settings (companion/config.toml): host "localhost:8080", token = the one below.
 set -euo pipefail
 HUB="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONF="$HOME/.config/deskhub/hub.conf"

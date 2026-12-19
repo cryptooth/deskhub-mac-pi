@@ -6,7 +6,8 @@ enum SettingsActions {
 
     static let writes: Set<String> = ["calendar_add_link", "calendar_apple_add", "calendar_edit", "calendar_remove", "printer_add",
                                       "printer_remove", "media_server_remove", "game_add", "game_remove"]
-    static let hookPath = "/Applications/DeskHub.app/Contents/MacOS/deskhub-hook"
+    /// Next to the app's own executable (DeskHub.app/Contents/MacOS/deskhub-hook).
+    static var hookPath: String { Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("deskhub-hook").path }
     static let hookEvents = ["Notification", "PermissionRequest", "PreToolUse", "UserPromptSubmit", "PostToolUse", "Stop", "SessionEnd"]
     static let hookMatchers = ["PreToolUse": "AskUserQuestion|ExitPlanMode"]
     static var claudeSettings: URL { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/settings.json") }

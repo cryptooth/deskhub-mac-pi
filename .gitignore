@@ -11,3 +11,8 @@ backup/
 *.log
 hub/build/
 hub/build-mac/
+
+# Xcode per-user state
+xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.DS_Store

@@ -22,6 +22,25 @@ login keychain. The app's log is in the Logs window and `~/.deskhub/deskhub.log`
 
 ## Build
 
+### Xcode (signed, notarized)
+
+Open `macos-app/DeskHub.xcodeproj`. In the **DeskHub** target → Signing & Capabilities pick
+your team (Developer ID). Hardened runtime is on, with the two exceptions the app needs
+(`Resources/DeskHub.entitlements`: Apple Events for Music/Spotify, Calendars); App Sandbox
+is off (the app reads sensors, other apps' state and Claude's files). Then
+Product → Archive → Distribute App → Direct Distribution, which notarizes and exports.
+
+The project builds two targets: the app and `deskhub-hook`, which is copied into
+`DeskHub.app/Contents/MacOS` and signed with it. Sources are synchronized folders
+(`Sources/DeskHub`, `Sources/deskhub-hook`), so new Swift files need no project edit.
+The settings page (`Resources/settings`) and the board's fonts (`firmware/main/fonts`)
+are copied into `Contents/Resources/settings`.
+
+A signed build keeps its Calendar and keychain permissions across updates, unlike the
+ad hoc build below.
+
+### Script (ad hoc, for development)
+
 Needs Xcode (or the Command Line Tools) and macOS 14+.
 
 ```sh

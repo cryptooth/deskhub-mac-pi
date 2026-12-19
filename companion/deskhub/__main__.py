@@ -643,6 +643,26 @@ class Companion:
             delay = min(delay * 2, 30)
 
 
+def _exit_with_parent():
+    """Started by DeskHub.app (DESKHUB_PARENT_PID set): stop when the app is gone, so a
+    crashed or force-quit app doesn't leave this companion running on its own and
+    blocking the next one."""
+    try:
+        parent = int(os.environ.get("DESKHUB_PARENT_PID", ""))
+    except ValueError:
+        return
+    import signal
+    import threading
+
+    def watch():
+        while os.getppid() == parent:
+            time.sleep(2)
+        logging.getLogger("deskhub").info("DeskHub.app is gone; stopping")
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=watch, name="parent-watch", daemon=True).start()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config")
@@ -650,6 +670,7 @@ def main():
     ap.add_argument("--log", help=f"log to this file (default when started hidden: {LOG_FILE})")
     ap.add_argument("--tray", action="store_true", help="show an icon in the notification area")
     args = ap.parse_args()
+    _exit_with_parent()
     fmt = "%(asctime)s %(levelname)s %(name)s: %(message)s"
     level = logging.DEBUG if args.verbose else logging.INFO
     # Started hidden (pythonw, e.g. from the login shortcut) there's no console to log to.

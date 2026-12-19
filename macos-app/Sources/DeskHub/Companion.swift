@@ -131,6 +131,7 @@ final class Companion: ObservableObject {
         var env = ProcessInfo.processInfo.environment
         env["PATH"] = Self.searchPath.joined(separator: ":")
         env["PYTHONUNBUFFERED"] = "1"
+        env["DESKHUB_PARENT_PID"] = String(getpid())   // the companion stops if the app dies
         p.environment = env
 
         let pipe = Pipe()

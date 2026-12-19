@@ -53,6 +53,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MacMedia.shared.start()
             Board.shared.start()
             AIUsage.shared.start()
+            Printers.shared.start()
+            NetStats.shared.start()
+            GitHubContrib.shared.start()
+            Games.shared.start()
             if AppSettings.autoStart { Companion.shared.start() }
         }
     }

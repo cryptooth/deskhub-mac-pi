@@ -10,6 +10,27 @@ enum Engine {
         let stamp = Self.stampFormat.string(from: Date())
         let line = "\(stamp) \(level) \(tag): \(msg)"
         DispatchQueue.main.async { Companion.shared.appendNative(line) }
+        logQueue.async { appendToFile(line) }
+    }
+
+    /// ~/.deskhub/deskhub.log, kept under about 1 MB (the previous one is .1).
+    static let logFile = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".deskhub/deskhub.log")
+    private static let logQueue = DispatchQueue(label: "deskhub.logfile")
+
+    private static func appendToFile(_ line: String) {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: logFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let size = (try? fm.attributesOfItem(atPath: logFile.path))?[.size] as? Int, size > 1_000_000 {
+            let old = logFile.appendingPathExtension("1")
+            try? fm.removeItem(at: old)
+            try? fm.moveItem(at: logFile, to: old)
+        }
+        if !fm.fileExists(atPath: logFile.path) { fm.createFile(atPath: logFile.path, contents: nil) }
+        if let h = try? FileHandle(forWritingTo: logFile) {
+            h.seekToEndOfFile()
+            h.write(Data((line + "\n").utf8))
+            try? h.close()
+        }
     }
 
     private static let stampFormat: DateFormatter = {

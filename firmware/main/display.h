@@ -13,6 +13,8 @@ void display_unlock(void);
 
 // Screen power. A touch while the screen is off only wakes it.
 void display_wake(void);
+// Turn the screen off now; the next touch turns it back on.
+void display_sleep_now(void);
 
 // Follow the PC's display: while it is asleep the board goes dark (backlight off) or
 // shows the clock screensaver. A touch brings the board back for a minute.

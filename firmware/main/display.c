@@ -228,6 +228,16 @@ void display_wake(void)
     }
 }
 
+void display_sleep_now(void)
+{
+    display_lock();
+    if (s_screen_on) {
+        board_backlight(false);
+        s_screen_on = false;
+    }
+    display_unlock();
+}
+
 void display_set_pc_sleep_mode(int mode)
 {
     display_lock();

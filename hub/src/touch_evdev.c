@@ -161,6 +161,8 @@ bool touch_evdev_start(void)
 static char s_bl[160];
 static int s_bl_max = -1;
 static int s_bl_state = -1;   // 1 = found, 0 = none
+static int s_bl_pct = 100;    // level while on
+static bool s_bl_on = true;
 
 static bool write_int(const char *dir, const char *file, int v)
 {
@@ -214,13 +216,23 @@ void backlight_sysfs_set(bool on)
 {
     if (!backlight_sysfs_init()) return;
     // bl_power: 0 = on, 4 = off. Some drivers only honour brightness.
+    s_bl_on = on;
     bool ok = write_int(s_bl, "bl_power", on ? 0 : 4);
     if (s_bl_max > 0) {
-        int b = read_int(s_bl, "brightness");
-        if (on && b == 0) ok = write_int(s_bl, "brightness", s_bl_max) || ok;
+        int level = s_bl_max * s_bl_pct / 100;
+        if (level < 1) level = 1;
+        if (on) ok = write_int(s_bl, "brightness", level) || ok;
         if (!on && !ok) ok = write_int(s_bl, "brightness", 0);
     }
     if (!ok) ESP_LOGW(TAG, "can't write %s (permissions?)", s_bl);
+}
+
+void backlight_sysfs_level(int pct)
+{
+    s_bl_pct = pct < 5 ? 5 : pct > 100 ? 100 : pct;
+    if (!backlight_sysfs_init() || s_bl_max <= 0 || !s_bl_on) return;
+    int level = s_bl_max * s_bl_pct / 100;
+    if (!write_int(s_bl, "brightness", level < 1 ? 1 : level)) ESP_LOGW(TAG, "can't write %s (permissions?)", s_bl);
 }
 
 #endif  // __linux__

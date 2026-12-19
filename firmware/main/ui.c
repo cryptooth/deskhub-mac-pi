@@ -492,10 +492,24 @@ static void nav_cb(lv_event_t *e)
     ui_show_page((int)(intptr_t)lv_event_get_user_data(e));
 }
 
+// Page at position n of the default bar order: PAGE_* order, except that
+// Shortcuts and then Display come last.
+static int rail_page(int n)
+{
+    if (n < PAGE_SHORTCUTS) return n;
+    if (n == PAGE_COUNT - 1) return PAGE_DISPLAY;
+    if (n == PAGE_COUNT - 2) return PAGE_SHORTCUTS;
+    return n + 1;
+}
+
+// Pages that can't be turned off: Home, and Display (so brightness is always at hand).
+#define PAGES_ALWAYS ((1u << PAGE_HOME) | (1u << PAGE_DISPLAY))
+
 // Show only the enabled pages in the rail (flex layout closes the gaps).
 static void apply_layout(void)
 {
     int shown = 0;
+    g_pages_mask |= PAGES_ALWAYS;
     for (int i = 0; i < PAGE_COUNT; i++) {
         bool on = (g_pages_mask & (1u << i)) && i != PAGE_NETWORK;   // Internet lives in Stats
         if (on) lv_obj_remove_flag(s_nav[i], LV_OBJ_FLAG_HIDDEN);
@@ -567,7 +581,7 @@ void ui_set_nav(int nav)
 
 void ui_set_layout(uint32_t mask)
 {
-    mask |= 1u << PAGE_HOME;
+    mask |= PAGES_ALWAYS;
     if (mask == g_pages_mask) return;
     g_pages_mask = mask;
     nvs_handle_t h;
@@ -585,9 +599,7 @@ static uint8_t s_order[PAGE_COUNT];
 
 static void default_order(uint8_t *order)
 {
-    for (int n = 0; n < PAGE_COUNT; n++) {
-        order[n] = n < PAGE_SHORTCUTS ? n : n == PAGE_COUNT - 1 ? PAGE_SHORTCUTS : n + 1;
-    }
+    for (int n = 0; n < PAGE_COUNT; n++) order[n] = rail_page(n);
 }
 
 // Listed pages first (Home always leads), then the rest in the default order.
@@ -662,6 +674,7 @@ void ui_set_printers(const hub_printer_t *p, int n)
 static const char *const s_glyphs[PAGE_COUNT] = {
     ICON_HOME, ICON_INSIGHTS, ICON_AUTO_AWESOME, ICON_EVENT, ICON_WB_SUNNY, ICON_MUSIC_NOTE,
     ICON_VIEW_IN_AR, ICON_GRID_VIEW, ICON_TIMER, ICON_SPORTS_ESPORTS, ICON_PUBLIC, ICON_COMMIT,
+    ICON_BRIGHTNESS_6,
 };
 
 void ui_rail_set_text(int page, const char *text)
@@ -727,10 +740,9 @@ static void build_rail(lv_obj_t *scr)
     }
     lv_obj_set_flex_align(rail, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    // Tabs top to bottom: every page in PAGE_* order, except Shortcuts, which
-    // always sits last, just above the status icons.
+    // Tabs top to bottom in the default order (Shortcuts and Display last).
     for (int n = 0; n < PAGE_COUNT; n++) {
-        int i = n < PAGE_SHORTCUTS ? n : n == PAGE_COUNT - 1 ? PAGE_SHORTCUTS : n + 1;
+        int i = rail_page(n);
         lv_obj_t *b = lv_button_create(rail);
         lv_obj_remove_style_all(b);
         lv_obj_set_size(b, 60, RAIL_TAB_MAX);  // height set by apply_layout()
@@ -886,7 +898,7 @@ void ui_init(void)
     void (*creators[PAGE_COUNT])(lv_obj_t *) = {
         home_create, stats_create, claude_create, calendar_create, weather_page_create, media_create,
         printer_create, shortcuts_create, timer_page_create, games_page_create, page_none,
-        github_page_create,
+        github_page_create, display_page_create,
     };
     for (int i = 0; i < PAGE_COUNT; i++) {
         lv_obj_t *p = lv_obj_create(scr);

@@ -418,7 +418,7 @@ function renderPages() {
       setTabs(t);
     });
     const li = h("li", { class: on ? "" : "hidden-page", draggable: on && id !== "home" ? "true" : false },
-      h("input", { type: "checkbox", checked: on, disabled: id === "home", "aria-label": `Show ${pm.label}`,
+      h("input", { type: "checkbox", checked: on, disabled: id === "home" || id === "display", "aria-label": `Show ${pm.label}`,
                    onchange: (e) => update(() => {
                      setTabs(e.target.checked ? tabs.concat([id]) : tabs.filter((p) => p !== id));
                    }) }),

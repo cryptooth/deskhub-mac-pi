@@ -99,6 +99,24 @@ void board_backlight(bool on)
     if (s_backend && s_backend->backlight) s_backend->backlight(on);
 }
 
+bool board_has_brightness(void)
+{
+#ifdef __linux__
+    return backlight_sysfs_init();
+#else
+    return false;
+#endif
+}
+
+void board_set_brightness(int pct)
+{
+#ifdef __linux__
+    backlight_sysfs_level(pct);
+#else
+    (void)pct;
+#endif
+}
+
 void board_touch_set(bool down, int x, int y)
 {
     if (x < 0) x = 0;

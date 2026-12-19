@@ -75,4 +75,8 @@ static const hub_icon_t HUB_ICONS[] = {
 #define ICON_SPORTS_ESPORTS    "\xEE\xA8\xA8" /* ea28 */
 #define ICON_PUBLIC            "\xEE\xA0\x8B" /* e80b */
 #define ICON_COMMIT            "\xEE\xAB\xB5" /* eaf5 */
+#define ICON_BRIGHTNESS_6      "\xEE\x8E\xAB" /* e3ab */
+#define ICON_BRIGHTNESS_LOW    "\xEE\x86\xAD" /* e1ad */
+#define ICON_BRIGHTNESS_HIGH   "\xEE\x86\xAC" /* e1ac */
+#define ICON_POWER_SETTINGS    "\xEE\xA2\xAC" /* e8ac */
 #define ICON_REFRESH          "\xEE\x97\x95" /* e5d5 */

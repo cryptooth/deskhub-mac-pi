@@ -32,6 +32,8 @@ bool touch_evdev_start(void);
 // Turns /sys/class/backlight on or off; false if there is none.
 bool backlight_sysfs_init(void);
 void backlight_sysfs_set(bool on);
+// Sets the level used while the backlight is on, 5-100 %.
+void backlight_sysfs_level(int pct);
 
 void hub_request_quit(int code);
 int hub_quit_code(void);

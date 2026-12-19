@@ -67,6 +67,11 @@
    "id": "github",
    "label": "GitHub contributions",
    "icon": "commit"
+  },
+  {
+   "id": "display",
+   "label": "Display (brightness)",
+   "icon": "brightness_6"
   }
  ],
  "nav": [

@@ -183,3 +183,14 @@ bool board_touch_read(uint16_t *x, uint16_t *y)
     *y = s_ty;
     return s_touch_down;
 }
+
+// The CH422G only switches the backlight on and off.
+bool board_has_brightness(void)
+{
+    return false;
+}
+
+void board_set_brightness(int pct)
+{
+    (void)pct;
+}

@@ -151,9 +151,10 @@ final class Board: @unchecked Sendable {
 
 enum Pages {
     static let all = ["home", "stats", "ai", "calendar", "weather", "media", "printer", "shortcuts", "timer", "games",
-                      "internet", "github"]
+                      "internet", "github", "display"]
     static let aliases = ["network": "internet", "net": "internet", "claude": "ai"]
-    static let defaultOrder = all.filter { $0 != "shortcuts" } + ["shortcuts"]
+    /// Shortcuts and then Display (brightness) close the bar, as on the hub.
+    static let defaultOrder = all.filter { $0 != "shortcuts" && $0 != "display" } + ["shortcuts", "display"]
 
     static func normalize(_ n: Any) -> String {
         let s = String(describing: n).trimmingCharacters(in: .whitespaces).lowercased()
@@ -176,6 +177,7 @@ enum Pages {
             if n == "internet" && netOff { continue }
             if all.contains(n) && !order.contains(n) { order.append(n) }
         }
+        if !order.contains("display") { order.append("display") }   // always shown, like Home
         return order
     }
 

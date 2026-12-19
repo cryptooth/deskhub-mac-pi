@@ -11,9 +11,9 @@ kind go to Swift). Python keeps working for everything not moved yet, and runnin
 | Step | Moves to Swift | Message types | State |
 |---|---|---|---|
 | 1 | Hub connection, link status, relay | (none) | done |
-| 2 | CPU / GPU / RAM / disk / network, temperature | `stats` | |
+| 2 | CPU / GPU / RAM / disk / network, temperature, fans | `stats` | done (`MacStats`) |
 | 3 | Now playing + cover art, media keys | `media`, `ART1` | |
-| 4 | Calendar (EventKit, all Calendar.app accounts) | `events` | |
+| 4 | Calendar (EventKit, all Calendar.app accounts; Python's ICS/CalDAV feeds merged in) | `events` | done (`MacCalendar`) |
 | 5 | Shortcuts tiles, Focus, mic/volume/lock tiles | `tiles`, `tile_state` | |
 | 6 | Display sleep | `pc_power` | |
 | 7 | Layout / home / settings page | `layout`, `home` | |

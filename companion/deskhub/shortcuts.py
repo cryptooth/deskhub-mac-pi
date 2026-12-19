@@ -10,7 +10,7 @@ from .text import ascii_fold
 log = logging.getLogger(__name__)
 
 MAX_TILES = 16
-ACTIONS = {"keys", "run", "open", "media", "volume", "lock", "mic"}
+ACTIONS = {"keys", "run", "open", "media", "volume", "lock", "mic", "shortcut"}   # shortcut: macOS Shortcuts app
 # Toggle tiles that light up on the board while their Windows state is on.
 STATES = {"mic_mute", "speaker_mute"}
 STATE_CHOICES = ("auto", "none", "mic_mute", "speaker_mute")
@@ -152,6 +152,9 @@ def run_tile(tile: dict, media=None):
         lock_screen()
     elif action == "lock":
         ctypes.windll.user32.LockWorkStation()
+    elif action == "shortcut" and sys.platform == "darwin":
+        subprocess.Popen(["shortcuts", "run", target], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif action == "media" and media is not None:
         return media.command(target)
     return None

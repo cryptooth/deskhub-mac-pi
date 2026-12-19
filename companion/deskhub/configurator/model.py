@@ -4,6 +4,7 @@ written back with tomlkit so comments and the layout of the file survive.
 Only sections the page changed are rewritten; everything else is left as it was.
 """
 import re
+import subprocess
 import sys
 
 import tomlkit
@@ -70,6 +71,17 @@ def platform_info(cfg: dict | None = None) -> dict:
             "hub_kind": str(hub.get("kind", "esp32")).lower()}
 
 
+def mac_shortcuts() -> list[str]:
+    """Names in the Shortcuts app, offered when a tile runs one."""
+    if sys.platform != "darwin":
+        return []
+    try:
+        out = subprocess.run(["shortcuts", "list"], capture_output=True, text=True, timeout=8).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return sorted({n.strip() for n in out.splitlines() if n.strip()}, key=str.casefold)
+
+
 def meta(cfg: dict | None = None) -> dict:
     """Everything the page needs to draw its choices."""
     return {
@@ -81,7 +93,8 @@ def meta(cfg: dict | None = None) -> dict:
                      "widths": list(HOME_SIZES[w][0]), "heights": list(HOME_SIZES[w][1])} for w in HOME_WIDGETS],
         "grid": {"cols": GRID_COLS, "rows": GRID_ROWS},
         "icons": ICONS,
-        "actions": [{"id": a, "help": ACTION_HELP[a][0], "target": ACTION_HELP[a][1], "choices": ACTION_HELP[a][2]}
+        "actions": [{"id": a, "help": ACTION_HELP[a][0], "target": ACTION_HELP[a][1], "choices": ACTION_HELP[a][2],
+                     **({"suggest": mac_shortcuts()} if a == "shortcut" else {})}
                     for a in ACTION_HELP],
         "tile_states": list(STATE_CHOICES),
         "default_icon": DEFAULT_ICON,
@@ -259,7 +272,7 @@ def problems(state: dict) -> dict[str, list[str]]:
             choices = ACTION_HELP[action][2]
             if choices and target not in choices:
                 errs.append(f"{name}: pick {', '.join(choices)}")
-            elif action in ("keys", "run", "open") and not target:
+            elif action in ("keys", "run", "open", "shortcut") and not target:
                 errs.append(f"{name}: {ACTION_HELP[action][1].split(',')[0].lower()} is empty")
             elif action == "keys":
                 why = combo_problem(target)

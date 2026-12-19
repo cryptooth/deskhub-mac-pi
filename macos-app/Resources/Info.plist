@@ -19,6 +19,8 @@
 	<string>DeskHub, masaüstü ekranınıza (Raspberry Pi) yerel ağ üzerinden bağlanır.</string>
 	<key>NSBonjourServices</key>
 	<array><string>_deskhub._tcp</string><string>_http._tcp</string></array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>DeskHub, Takvim uygulamasındaki etkinliklerinizi masaüstü ekranında gösterir.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>DeskHub, çalan şarkıyı ekranda göstermek için Music ve Spotify'a sorar.</string>
 	<key>NSAppTransportSecurity</key>

@@ -10,6 +10,12 @@ import shutil
 import sys
 import tempfile
 
+if sys.platform != "win32":
+    # The setup walk-through ends by installing the Windows login shortcut; elsewhere
+    # that step would set up a real login item (a LaunchAgent on a Mac). CI runs it on Windows.
+    print("SKIP test_setup: Windows only")
+    sys.exit(0)
+
 from deskhub import setup_cli as s
 import deskhub.pages as _pg
 _pg.steam_installed = lambda: False

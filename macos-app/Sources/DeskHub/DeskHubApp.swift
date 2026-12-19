@@ -47,6 +47,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             HubBridge.shared.onLink = { link in Companion.shared.link = link }
             _ = HubBridge.shared.startRelay()
             HubBridge.shared.connectHub()
+            MacStats.shared.start()
+            MacCalendar.shared.onAccess = { Companion.shared.calendar = $0 }
+            MacCalendar.shared.start()
             if AppSettings.autoStart { Companion.shared.start() }
         }
     }

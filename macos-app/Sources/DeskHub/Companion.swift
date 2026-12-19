@@ -54,6 +54,8 @@ final class Companion: ObservableObject {
     @Published private(set) var lines: [String] = []
     /// The app's own link to the hub (HubBridge).
     @Published var link: HubBridge.Link = .idle
+    /// Calendar.app access for the board's calendar (MacCalendar).
+    @Published var calendar: MacCalendar.Access = .unknown
 
     struct Summary: Equatable {
         var title: String

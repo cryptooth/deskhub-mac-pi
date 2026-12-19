@@ -85,6 +85,9 @@ static void on_stats(const cJSON *m)
     s.net_down = get_num(m, "net_down", 0);
     s.net_up = get_num(m, "net_up", 0);
     s.disk = get_num(m, "disk", 0);
+    s.disk_used = get_num(m, "disk_used", 0);
+    s.disk_total = get_num(m, "disk_total", 0);
+    s.fan_rpm = get_num(m, "fan_rpm", -1);
     copy_str(s.cpu_name, sizeof(s.cpu_name), m, "cpu_name");
     copy_str(s.gpu_name, sizeof(s.gpu_name), m, "gpu_name");
     display_lock();

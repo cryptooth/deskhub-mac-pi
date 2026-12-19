@@ -21,8 +21,23 @@ final class HubBridge: @unchecked Sendable {
     }
 
     /// Message types the app produces itself; Python's copies are not forwarded.
-    /// Empty for now: step 1 only moves the connection. See NATIVE_PLAN.md.
-    var ownedTypes: Set<String> = []
+    /// Each native feature adds its type with `own(_:)`. See NATIVE_PLAN.md.
+    private var ownedTypes: Set<String> = []
+
+    /// From now on the app sends this message type itself; Python's copies are dropped,
+    /// or handed to `fromPython` when given (to merge them, e.g. ICS feeds into the calendar).
+    func own(_ type: String, fromPython: ((Data) -> Void)? = nil) {
+        q.async {
+            self.ownedTypes.insert(type)
+            if let fromPython { self.pythonCopies[type] = fromPython }
+        }
+    }
+
+    /// Run each time the hub link comes up (after hello_ok), e.g. to resend state.
+    func onReady(_ f: @escaping () -> Void) { q.async { self.readyHandlers.append(f) } }
+
+    private var pythonCopies: [String: (Data) -> Void] = [:]
+    private var readyHandlers: [() -> Void] = []
 
     /// Called on the main actor.
     var onLink: ((Link) -> Void)?
@@ -122,6 +137,7 @@ final class HubBridge: @unchecked Sendable {
             answerPythonIfReady()
             return
         }
+        if let type, let copy = pythonCopies[type] { copy(data); return }
         guard pyAnswered, hubReady, let type, !ownedTypes.contains(type),
               let s = String(data: data, encoding: .utf8) else { return }
         hub?.send(.string(s)) { _ in }
@@ -237,6 +253,7 @@ final class HubBridge: @unchecked Sendable {
                    let v = obj["version"] as? String { hubVersion = v }
                 publish(.connected(hubVersion))
                 answerPythonIfReady()
+                readyHandlers.forEach { $0() }
                 return
             }
             if let t = Self.messageType(data), ownedTypes.contains(t) { return }   // for the app's own features

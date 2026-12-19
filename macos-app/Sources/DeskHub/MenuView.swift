@@ -12,6 +12,9 @@ struct MenuView: View {
             header
             screen
             controls
+            if companion.calendar == .denied {
+                calendarNote
+            }
             Divider()
             footer
         }
@@ -87,6 +90,16 @@ struct MenuView: View {
             Spacer()
         }
         .controlSize(.regular)
+    }
+
+    /// Calendar.app access was refused: the board's calendar shows only config.toml feeds.
+    private var calendarNote: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "calendar.badge.exclamationmark").foregroundStyle(.orange)
+            Text("Takvim erişimi kapalı, etkinlikler ekranda görünmüyor.").font(.caption)
+            Spacer()
+            Button("Aç") { MacCalendar.openPrivacySettings() }.controlSize(.small)
+        }
     }
 
     private var footer: some View {

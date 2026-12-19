@@ -5,6 +5,15 @@
 #include "icons.h"
 #include "ui_internal.h"
 
+#ifdef DESKHUB_HOST
+#include "board.h"
+// DeskHub.app reads Calendar.app on a Mac; elsewhere feeds are added with deskhub-calendars.
+#define CALENDAR_HINT (strcmp(hub_computer_name(), "Mac") == 0 ? "Events from Calendar on your Mac show up here" \
+                                                               : ui_pc("Add one with deskhub-calendars on your PC"))
+#else
+#define CALENDAR_HINT ui_pc("Add one with deskhub-calendars on your PC")
+#endif
+
 static lv_obj_t *s_list, *s_empty, *s_empty_sub;
 
 void calendar_create(lv_obj_t *page)
@@ -160,7 +169,7 @@ void calendar_refresh(bool force)
     } else {
         lv_obj_remove_flag(s_empty, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_empty_sub, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_empty_sub, g_pc_online ? ui_pc("Add one with deskhub-calendars on your PC")
+        lv_label_set_text(s_empty_sub, g_pc_online ? CALENDAR_HINT
                                                    : ui_pc("Start the companion app on your PC"));
     }
 }

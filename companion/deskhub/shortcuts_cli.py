@@ -41,10 +41,15 @@ ACTIONS = {
     "mic":    ("mute or unmute the microphone" + ("" if MAC else " in Windows"), None, None),
     "lock":   ("lock the Mac" if MAC else "lock the PC", None, None),
 }
+if MAC:
+    # Anything the Shortcuts app can do, including Focus: a shortcut with "Set Focus"
+    # (Do Not Disturb, Toggle) turns Focus on and off from the board.
+    ACTIONS["shortcut"] = ("run a shortcut from the Shortcuts app (e.g. one that toggles Focus)",
+                           "Shortcut name, as in the Shortcuts app", None)
 
 # A first icon for each action (and media/volume target), so most tiles need no choice.
 DEFAULT_ICON = {
-    "keys": "keyboard", "run": "terminal", "open": "folder", "mic": "mic_off", "lock": "lock",
+    "keys": "keyboard", "run": "terminal", "open": "folder", "mic": "mic_off", "lock": "lock", "shortcut": "bolt",
     "media:toggle": "play_arrow", "media:next": "skip_next", "media:prev": "skip_previous",
     "volume:up": "volume_up", "volume:down": "volume_down", "volume:mute": "volume_off",
 }

@@ -554,8 +554,14 @@ function renderTileForm() {
         if (t.icon === was) t.icon = meta.default_icon[t.action + ":" + t.target] ?? t.icon;
       }) }, act.choices.map((c) => h("option", { value: c, selected: c === t.target }, c))));
   } else if (act?.target) {
+    // Shortcuts-app names come as suggestions; any name can still be typed.
+    const list = act.suggest?.length ? "suggest-" + act.id : null;
     target = h("label", { class: "field" }, h("span", {}, act.target),
-      h("input", { type: "text", value: t.target, spellcheck: "false", onchange: (e) => set("target", e.target.value) }));
+      h("input", { type: "text", value: t.target, spellcheck: "false", list,
+                   onchange: (e) => set("target", e.target.value) }),
+      list ? h("datalist", { id: list }, act.suggest.map((n) => h("option", { value: n }))) : null,
+      act.id === "shortcut" ? h("span", { class: "hint" },
+        "For Focus: in the Shortcuts app make a shortcut with \"Set Focus\" (Do Not Disturb, Toggle), then pick it here.") : null);
   }
   return h("div", { class: "tile-form" },
     h("label", { class: "field" }, h("span", {}, "Label"),

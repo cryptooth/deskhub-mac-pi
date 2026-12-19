@@ -1,4 +1,5 @@
 // PC stats: four gauges and a one-minute CPU/GPU history.
+#include <string.h>
 #include <stdio.h>
 
 #include "icons.h"
@@ -12,7 +13,7 @@
 #define VIEW_H (CONTENT_H - VIEW_Y)        // 388
 #define GAUGE_H 176
 
-static lv_obj_t *s_arc[GAUGES], *s_val[GAUGES], *s_sub[GAUGES];
+static lv_obj_t *s_arc[GAUGES], *s_val[GAUGES], *s_sub[GAUGES], *s_name[GAUGES];
 static lv_obj_t *s_chart, *s_net, *s_disk, *s_offline, *s_names;
 static lv_chart_series_t *s_cpu_ser, *s_gpu_ser;
 
@@ -45,7 +46,7 @@ static void make_gauge(lv_obj_t *page, int i)
     lv_obj_set_width(s_val[i], 112);
     lv_obj_set_style_text_align(s_val[i], LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align_to(s_val[i], arc, LV_ALIGN_CENTER, 0, -4);
-    lv_obj_t *name = ui_label(c, g_font_20, COL_TEXT, NAMES[i]);
+    lv_obj_t *name = s_name[i] = ui_label(c, g_font_20, COL_TEXT, NAMES[i]);
     lv_obj_align(name, LV_ALIGN_BOTTOM_MID, 0, -22);
     s_sub[i] = ui_label(c, g_font_14, COL_MUTED, "");
     lv_obj_align(s_sub[i], LV_ALIGN_BOTTOM_MID, 0, 0);
@@ -203,7 +204,10 @@ void stats_refresh(void)
     const hub_stats_t *s = &g_stats;
     char sub[32];
 
-    if (s->cpu_temp >= 0) snprintf(sub, sizeof(sub), "%d\xC2\xB0" "C", (int)s->cpu_temp);
+    if (s->cpu_temp >= 0 && s->fan_rpm >= 0)
+        snprintf(sub, sizeof(sub), "%d\xC2\xB0" "C  \xC2\xB7  %d rpm", (int)s->cpu_temp, (int)s->fan_rpm);
+    else if (s->cpu_temp >= 0) snprintf(sub, sizeof(sub), "%d\xC2\xB0" "C", (int)s->cpu_temp);
+    else if (s->fan_rpm >= 0) snprintf(sub, sizeof(sub), "%d rpm", (int)s->fan_rpm);
     else sub[0] = 0;
     set_gauge(0, s->cpu, sub);
 
@@ -222,6 +226,14 @@ void stats_refresh(void)
         clear_gauge(3, "");
     }
 
+    // No VRAM to show (a Mac's GPU shares the RAM): the fourth card shows the disk instead.
+    bool disk_card = s->vram_total <= 0 && s->disk_total > 0;
+    lv_label_set_text(s_name[3], disk_card ? "Disk" : NAMES[3]);
+    if (disk_card) {
+        snprintf(sub, sizeof(sub), "%.0f / %.0f GB", s->disk_used, s->disk_total);
+        set_gauge(3, s->disk, sub);
+    }
+
     if (s->ram_total > 0) {
         snprintf(sub, sizeof(sub), "%.1f / %.0f GB", s->ram_used, s->ram_total);
         set_gauge(2, 100.0f * s->ram_used / s->ram_total, sub);
@@ -232,9 +244,12 @@ void stats_refresh(void)
     fmt_rate(up, sizeof(up), s->net_up);
     snprintf(buf, sizeof(buf), "↓ %s    ↑ %s", down, up);
     lv_label_set_text(s_net, buf);
-    snprintf(buf, sizeof(buf), "Disk %d%% used", (int)s->disk);
+    if (disk_card) buf[0] = 0;   // already on its own card
+    else snprintf(buf, sizeof(buf), "Disk %d%% used", (int)s->disk);
     lv_label_set_text(s_disk, buf);
-    snprintf(buf, sizeof(buf), "%s%s%s", s->cpu_name, s->gpu_name[0] ? "  /  " : "", s->gpu_name);
+    // One chip does both on a Mac ("Apple M4 Max"): name it once.
+    bool same = strcmp(s->cpu_name, s->gpu_name) == 0;
+    snprintf(buf, sizeof(buf), "%s%s%s", s->cpu_name, s->gpu_name[0] && !same ? "  /  " : "", same ? "" : s->gpu_name);
     lv_label_set_text(s_names, buf);
 
     lv_chart_set_next_value(s_chart, s_cpu_ser, (int32_t)s->cpu);

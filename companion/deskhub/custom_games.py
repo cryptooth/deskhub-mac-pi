@@ -73,6 +73,14 @@ def load_games(cfg: dict) -> list[dict]:
     return games
 
 
+
+def open_file(target: str):
+    """A file, app or URL, the way double-clicking it would."""
+    if sys.platform == "darwin":
+        subprocess.Popen(["open", target])
+    else:
+        os.startfile(target)
+
 class CustomGames:
     def __init__(self, games: list[dict], clock=time.time, processes=None, windows=None,
                  state_file=STATE_FILE):
@@ -213,10 +221,8 @@ class CustomGames:
             return False
         target = os.path.expandvars(os.path.expanduser(g["launch"]))
         log.info("launching custom game %r: %s", g["name"], target)
-        if sys.platform == "darwin" and ("://" in target or os.path.exists(target)):
-            subprocess.Popen(["open", target])
-        elif "://" in target or os.path.exists(target):
-            os.startfile(target)
+        if "://" in target or os.path.exists(target):
+            open_file(target)
         else:
             flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
             subprocess.Popen(target, shell=True, creationflags=flags)

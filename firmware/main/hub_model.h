@@ -19,6 +19,8 @@ typedef struct {
     float net_down;     // KB/s
     float net_up;
     float disk;         // % used of the system drive
+    float disk_used, disk_total;   // GB; a Mac sends these, and the VRAM card shows the disk
+    float fan_rpm;      // -1 when not sent
     char cpu_name[48];
     char gpu_name[48];
 } hub_stats_t;

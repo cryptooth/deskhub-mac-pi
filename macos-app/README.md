@@ -18,7 +18,7 @@ WebSocket and sends it everything:
 
 Settings live in `companion/config.toml` of the checkout (the app's Settings window picks
 the folder); secrets (GitHub token, printer access codes, iCloud app passwords) in the
-login keychain. The app's log is in the Logs window and `~/.deskhub/deskhub.log`.
+login keychain. The app's log is in the Log window and `~/.deskhub/deskhub.log`.
 
 ## Build
 

@@ -39,18 +39,18 @@ final class HubPreview: ObservableObject {
                 let (data, resp) = try await session.data(from: url)
                 let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
                 guard code == 200 else {
-                    error = code == 403 ? "Token yanlış (403)" : "Ekran yanıt vermedi (HTTP \(code))"
+                    error = code == 403 ? "Wrong token (403)" : "The screen didn't answer (HTTP \(code))"
                     return
                 }
                 guard let img = NSImage(data: data), let rep = img.representations.first else {
-                    error = "Görüntü okunamadı"
+                    error = "Couldn't read the picture"
                     return
                 }
                 pixelSize = CGSize(width: rep.pixelsWide, height: rep.pixelsHigh)
                 image = img
                 error = nil
             } catch {
-                self.error = "Ekrana ulaşılamıyor"
+                self.error = "Can't reach the screen"
             }
         }
     }

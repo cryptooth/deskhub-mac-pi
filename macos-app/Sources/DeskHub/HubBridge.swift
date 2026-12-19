@@ -81,7 +81,7 @@ final class HubBridge: @unchecked Sendable {
         guard hub == nil else { return }
         guard let cfg = HubConfig.load(), !cfg.host.isEmpty,
               let url = URL(string: "ws://\(cfg.host)/ws") else {
-            publish(.unreachable("config.toml'da ekran adresi yok"))
+            publish(.unreachable("no screen address in config.toml"))
             return
         }
         generation += 1

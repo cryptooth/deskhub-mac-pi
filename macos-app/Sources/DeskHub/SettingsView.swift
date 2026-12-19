@@ -13,12 +13,12 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Ekran") {
-                Picker("Tür", selection: $hub.kind) {
+            Section("Screen") {
+                Picker("Kind", selection: $hub.kind) {
                     Text("Raspberry Pi").tag("pi")
                     Text("ESP32 (Waveshare)").tag("esp32")
                 }
-                TextField("Adres", text: $hub.host, prompt: Text("deskhub.local"))
+                TextField("Address", text: $hub.host, prompt: Text("deskhub.local"))
                 HStack {
                     if showToken {
                         TextField("Token", text: $hub.token)
@@ -32,20 +32,20 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Uygulama") {
+            Section("App") {
                 HStack {
-                    TextField("Proje klasörü (config.toml burada)", text: $repoPath)
-                    Button("Seç…") { chooseFolder() }
+                    TextField("Project folder (holds companion/config.toml)", text: $repoPath)
+                    Button("Choose…") { chooseFolder() }
                 }
-                Toggle("Oturum açılınca DeskHub'ı aç", isOn: $launchAtLogin)
+                Toggle("Open DeskHub at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in setLogin(on) }
                 if legacyAgent {
                     HStack {
-                        Label("Eski LaunchAgent kurulu; ikinci bir companion başlatır.",
+                        Label("The old companion's LaunchAgent is installed; it starts a second companion.",
                               systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                         Spacer()
-                        Button("Kaldır") {
+                        Button("Remove") {
                             AppSettings.removeLegacyAgent()
                             legacyAgent = AppSettings.hasLegacyAgent
                         }
@@ -59,7 +59,7 @@ struct SettingsView: View {
 
             HStack {
                 Spacer()
-                Button("Kaydet ve yeniden bağlan") { save() }
+                Button("Save and reconnect") { save() }
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -82,10 +82,10 @@ struct SettingsView: View {
                 try FileManager.default.copyItem(at: example, to: config)
             }
             try hub.save(to: config)
-            message = "Kaydedildi: \(config.path)"
+            message = "Saved: \(config.path)"
             HubBridge.shared.reconnectHub()
         } catch {
-            message = "Kaydedilemedi: \(error.localizedDescription)"
+            message = "Couldn't save: \(error.localizedDescription)"
         }
     }
 
@@ -94,7 +94,7 @@ struct SettingsView: View {
             try AppSettings.setLaunchAtLogin(on)
             message = nil
         } catch {
-            message = "Oturum açılışı ayarlanamadı (uygulama Applications klasöründe olmalı): \(error.localizedDescription)"
+            message = "Couldn't change opening at login (the app has to be in Applications): \(error.localizedDescription)"
         }
         launchAtLogin = AppSettings.launchAtLogin
     }
@@ -104,7 +104,7 @@ struct SettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.directoryURL = URL(fileURLWithPath: repoPath)
-        panel.message = "deskhub-mac-pi klasörünü seçin (içinde companion/ olan)"
+        panel.message = "Choose the deskhub-mac-pi folder (the one with companion/ in it)"
         if panel.runModal() == .OK, let url = panel.url { repoPath = url.path }
     }
 }

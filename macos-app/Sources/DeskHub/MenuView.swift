@@ -68,19 +68,19 @@ struct MenuView: View {
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "display").font(.title2)
-                    Text(preview.error ?? "Ekran görüntüsü bekleniyor…").font(.caption)
+                    Text(preview.error ?? "Waiting for the screen…").font(.caption)
                 }
                 .foregroundStyle(.secondary)
             }
         }
         // A fixed size: inside the menu panel an aspect ratio alone lets it shrink to nothing.
         .frame(width: 312, height: 312 * preview.pixelSize.height / max(preview.pixelSize.width, 1))
-        .help("Ekranın canlı görüntüsü. Tıkladığınız yere dokunulur.")
+        .help("The screen, live. Click to tap it there.")
     }
 
     private var controls: some View {
         HStack {
-            Button { companion.reconnect() } label: { Label("Yeniden bağlan", systemImage: "arrow.clockwise") }
+            Button { companion.reconnect() } label: { Label("Reconnect", systemImage: "arrow.clockwise") }
             Spacer()
         }
         .controlSize(.regular)
@@ -90,21 +90,21 @@ struct MenuView: View {
     private var calendarNote: some View {
         HStack(spacing: 8) {
             Image(systemName: "calendar.badge.exclamationmark").foregroundStyle(.orange)
-            Text("Takvim erişimi kapalı, etkinlikler ekranda görünmüyor.").font(.caption)
+            Text("Calendar access is off, so events don't show on the screen.").font(.caption)
             Spacer()
-            Button("Aç") { MacCalendar.openPrivacySettings() }.controlSize(.small)
+            Button("Open") { MacCalendar.openPrivacySettings() }.controlSize(.small)
         }
     }
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 2) {
-            MenuRow(title: "Ayarlar…", symbol: "gearshape") { open("settings") }
-            MenuRow(title: "Widget ve sayfa ayarları…", symbol: "slider.horizontal.3") {
+            MenuRow(title: "Settings…", symbol: "gearshape") { open("settings") }
+            MenuRow(title: "Widgets and pages…", symbol: "slider.horizontal.3") {
                 if let url = CompanionSettingsPage.url { NSWorkspace.shared.open(url) }
             }
             .disabled(CompanionSettingsPage.url == nil)
-            MenuRow(title: "Kayıtlar", symbol: "text.alignleft") { open("logs") }
-            MenuRow(title: "DeskHub'dan çık", symbol: "power") { NSApp.terminate(nil) }
+            MenuRow(title: "Log", symbol: "text.alignleft") { open("logs") }
+            MenuRow(title: "Quit DeskHub", symbol: "power") { NSApp.terminate(nil) }
         }
     }
 

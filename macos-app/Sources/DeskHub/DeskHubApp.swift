@@ -17,13 +17,13 @@ struct DeskHubApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("DeskHub Ayarları", id: "settings") {
+        Window("DeskHub Settings", id: "settings") {
             SettingsView()
                 .environmentObject(companion)
         }
         .windowResizability(.contentSize)
 
-        Window("DeskHub Kayıtları", id: "logs") {
+        Window("DeskHub Log", id: "logs") {
             LogView()
                 .environmentObject(companion)
         }

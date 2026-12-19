@@ -22,16 +22,16 @@ final class Companion: ObservableObject {
     var summary: Summary {
         switch link {
         case .connected(let version):
-            return Summary(title: "Ekrana bağlı", detail: "Sürüm \(version)", dot: nil)
+            return Summary(title: "Connected to the screen", detail: "Version \(version)", dot: nil)
         case .connecting(let host):
-            return Summary(title: "Ekran aranıyor…", detail: host, dot: .systemOrange)
+            return Summary(title: "Looking for the screen…", detail: host, dot: .systemOrange)
         case .refused:
-            return Summary(title: "Token yanlış", detail: "Ekran token'ı kabul etmedi. Ayarlar'dan kontrol edin.",
+            return Summary(title: "Wrong token", detail: "The screen didn't accept the token. Check it in Settings.",
                            dot: .systemRed)
         case .unreachable(let reason):
-            return Summary(title: "Ekrana ulaşılamıyor", detail: "\(reason). Yeniden deneniyor.", dot: .systemRed)
+            return Summary(title: "Can't reach the screen", detail: "\(reason). Trying again.", dot: .systemRed)
         case .idle:
-            return Summary(title: "Başlıyor…", detail: nil, dot: .systemGray)
+            return Summary(title: "Starting…", detail: nil, dot: .systemGray)
         }
     }
 

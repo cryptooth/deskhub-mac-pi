@@ -5,7 +5,7 @@ enum Engine {
     /// config.toml, parsed. Re-read when the file changes (the settings page writes it).
     static var config: [String: Any] { ConfigStore.shared.value }
 
-    /// A line in DeskHub's log (Kayıtlar window), like the Python companion's.
+    /// A line in DeskHub's log (Log window).
     static func log(_ msg: String, level: String = "INFO", _ tag: String = "app") {
         let stamp = Self.stampFormat.string(from: Date())
         let line = "\(stamp) \(level) \(tag): \(msg)"

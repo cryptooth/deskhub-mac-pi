@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>tr</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>DeskHub</string>
 	<key>CFBundleExecutable</key>
@@ -34,17 +34,17 @@
 		<true/>
 	</dict>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>DeskHub, çalan şarkıyı ekranda göstermek için Music ve Spotify'a sorar.</string>
+	<string>DeskHub asks Music and Spotify what is playing, to show it on your desk screen.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_deskhub._tcp</string>
 		<string>_http._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>DeskHub, Takvim uygulamasındaki etkinliklerinizi masaüstü ekranında gösterir.</string>
+	<string>DeskHub shows your events from Calendar on your desk screen.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Based on deskhub by Zachary Inserra (MIT).</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>DeskHub, masaüstü ekranınıza (Raspberry Pi) yerel ağ üzerinden bağlanır.</string>
+	<string>DeskHub connects to your desk screen (Raspberry Pi) over the local network.</string>
 </dict>
 </plist>

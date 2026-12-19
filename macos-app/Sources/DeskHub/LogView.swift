@@ -30,13 +30,13 @@ struct LogView: View {
             }
             Divider()
             HStack {
-                Text("\(companion.lines.count) satır").font(.caption).foregroundStyle(.secondary)
+                Text("\(companion.lines.count) lines").font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Kopyala") {
+                Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(companion.lines.joined(separator: "\n"), forType: .string)
                 }
-                Button("Temizle") { companion.clearLog() }
+                Button("Clear") { companion.clearLog() }
             }
             .padding(8)
         }

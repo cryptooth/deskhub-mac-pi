@@ -206,10 +206,10 @@
 				LastUpgradeCheck = 2730;
 			};
 			buildConfigurationList = CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "DeskHub" */;
-			developmentRegion = tr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				tr,
+				en,
 				Base,
 			);
 			mainGroup = 71DC27D9F8E3B109C877BFC4;

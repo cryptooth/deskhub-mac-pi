@@ -50,6 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MacStats.shared.start()
             MacCalendar.shared.onAccess = { Companion.shared.calendar = $0 }
             MacCalendar.shared.start()
+            MacMedia.shared.start()
+            Board.shared.start()
             if AppSettings.autoStart { Companion.shared.start() }
         }
     }

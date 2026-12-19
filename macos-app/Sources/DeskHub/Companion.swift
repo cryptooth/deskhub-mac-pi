@@ -262,6 +262,9 @@ final class Companion: ObservableObject {
 
     func clearLog() { lines.removeAll() }
 
+    /// A line from the app's own (native) features.
+    func appendNative(_ line: String) { append(line) }
+
     // ---- helpers ----------------------------------------------------------
 
     /// A Finder-launched app gets a bare PATH; add Homebrew's and uv's places

@@ -36,6 +36,18 @@ final class HubBridge: @unchecked Sendable {
     /// Run each time the hub link comes up (after hello_ok), e.g. to resend state.
     func onReady(_ f: @escaping () -> Void) { q.async { self.readyHandlers.append(f) } }
 
+    /// Hub messages of this type (commands such as "media" or "shortcut") go to the
+    /// app instead of Python. The handler runs on the bridge queue with the parsed JSON.
+    func onHub(_ type: String, _ f: @escaping ([String: Any]) -> Void) { q.async { self.hubHandlers[type] = f } }
+
+    /// A binary frame for the hub (cover art: ART1...).
+    func send(binary: Data) { q.async { if self.hubReady { self.hub?.send(.data(binary)) { _ in } } } }
+
+    /// Binary frames with this 4-byte magic ("ART1") now come from the app; Python's are dropped.
+    func ownBinary(_ magic: String) { q.async { self.ownedMagics.insert(Data(magic.utf8)) } }
+
+    private var ownedMagics: Set<Data> = []
+    private var hubHandlers: [String: ([String: Any]) -> Void] = [:]
     private var pythonCopies: [String: (Data) -> Void] = [:]
     private var readyHandlers: [() -> Void] = []
 
@@ -117,7 +129,10 @@ final class HubBridge: @unchecked Sendable {
                 as? NWProtocolWebSocket.Metadata {
                 switch meta.opcode {
                 case .text: self.fromPython(text: data)
-                case .binary: if self.pyAnswered && self.hubReady { self.hub?.send(.data(data)) { _ in } }
+                case .binary:
+                    if self.pyAnswered && self.hubReady && !self.ownedMagics.contains(data.prefix(4)) {
+                        self.hub?.send(.data(data)) { _ in }
+                    }
                 case .close: conn.cancel(); return
                 default: break
                 }
@@ -254,6 +269,10 @@ final class HubBridge: @unchecked Sendable {
                 publish(.connected(hubVersion))
                 answerPythonIfReady()
                 readyHandlers.forEach { $0() }
+                return
+            }
+            if let t = Self.messageType(data), let h = hubHandlers[t] {
+                if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { h(obj) }
                 return
             }
             if let t = Self.messageType(data), ownedTypes.contains(t) { return }   // for the app's own features

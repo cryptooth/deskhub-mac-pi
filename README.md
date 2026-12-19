@@ -19,16 +19,24 @@ Unzip, move it to Applications, open it. macOS 14 or later, Apple Silicon or Int
 
 ## What it shows
 
-| | |
-|---|---|
-| <img src="docs/screenshots-pi/stats.png" width="420"> | <img src="docs/screenshots-pi/internet.png" width="420"> |
-| **Mac stats**: CPU with temperature and fan speed, GPU, RAM, disk, network, a one-minute chart | **Internet**: latency, jitter, loss, uptime, data used, speed test |
-| <img src="docs/screenshots-pi/ai.png" width="420"> | <img src="docs/screenshots-pi/calendar.png" width="420"> |
-| **AI usage**: Claude Code (live 5-hour and weekly limits), Codex, Antigravity; alerts when a session waits for you | **Calendar**: every account in Calendar.app, plus ICS links and iCloud CalDAV |
-| <img src="docs/screenshots-pi/media.png" width="420"> | <img src="docs/screenshots-pi/printer.png" width="420"> |
-| **Now playing**: any app (via `media-control`), with cover and controls | **3D printer**: Bambu Lab over the LAN (MQTT): state, temperatures, filament |
-| <img src="docs/screenshots-pi/weather.png" width="420"> | <img src="docs/screenshots-pi/shortcuts.png" width="420"> |
-| **Weather**: fetched by the Pi itself, works with the Mac off | **Shortcuts**: key combos, apps, URLs, Shortcuts.app, volume, mic, lock |
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/stats.png" width="100%"><br><b>Mac stats</b>: CPU with temperature and fan speed, GPU, RAM, disk, network, a one-minute chart</td>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/internet.png" width="100%"><br><b>Internet</b>: latency, jitter, loss, uptime, data used, speed test</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/ai.png" width="100%"><br><b>AI usage</b>: Claude Code (live 5-hour and weekly limits), Codex, Antigravity; alerts when a session waits for you</td>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/calendar.png" width="100%"><br><b>Calendar</b>: every account in Calendar.app, plus ICS links and iCloud CalDAV</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/media.png" width="100%"><br><b>Now playing</b>: any app (via <code>media-control</code>), with cover and controls</td>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/printer.png" width="100%"><br><b>3D printer</b>: Bambu Lab over the LAN (MQTT): state, temperatures, filament</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/weather.png" width="100%"><br><b>Weather</b>: fetched by the Pi itself, works with the Mac off</td>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/shortcuts.png" width="100%"><br><b>Shortcuts</b>: key combos, apps, URLs, Shortcuts.app, volume, mic, lock</td>
+</tr>
+</table>
 
 Also: a timer/Pomodoro, a games page, GitHub contributions, a configurable 5×3 Home grid,
 and the screen sleeping with your Mac's display.

@@ -29,11 +29,11 @@ struct MenuView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("DeskHub").font(.headline)
                 HStack(spacing: 6) {
-                    Circle().fill(Color(nsColor: companion.state.dotColor ?? .systemGreen))
+                    Circle().fill(Color(nsColor: companion.summary.dot ?? .systemGreen))
                         .frame(width: 8, height: 8)
-                    Text(companion.state.title).font(.subheadline)
+                    Text(companion.summary.title).font(.subheadline)
                 }
-                if let detail = companion.state.detail {
+                if let detail = companion.summary.detail {
                     Text(detail).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

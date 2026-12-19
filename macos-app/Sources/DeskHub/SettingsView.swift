@@ -86,6 +86,7 @@ struct SettingsView: View {
             }
             try hub.save(to: config)
             message = "Kaydedildi: \(config.path)"
+            HubBridge.shared.reconnectHub()
             companion.restart()
         } catch {
             message = "Kaydedilemedi: \(error.localizedDescription)"

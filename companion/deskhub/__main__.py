@@ -120,7 +120,8 @@ class Companion:
     def __init__(self, cfg: dict):
         self.cfg = cfg
         hub = cfg.get("hub", {})
-        self.host = hub.get("host", "deskhub.local")
+        # DeskHub.app holds the hub link itself and relays for us (DESKHUB_HUB_HOST = its port).
+        self.host = os.environ.get("DESKHUB_HUB_HOST") or hub.get("host", "deskhub.local")
         self.url = f"ws://{self.host}/ws"
         self.on_status = None   # (connected, detail) -> None, e.g. the tray icon
         self.token = hub.get("token", "")

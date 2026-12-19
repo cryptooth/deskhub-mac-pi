@@ -13,7 +13,7 @@ struct DeskHubApp: App {
                 .environmentObject(companion)
                 .environmentObject(preview)
         } label: {
-            MenuBarLabel(state: companion.state)
+            MenuBarLabel(summary: companion.summary)
         }
         .menuBarExtraStyle(.window)
 
@@ -43,6 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         Task { @MainActor in
+            // The app holds the hub link itself; Python reaches the hub through it.
+            HubBridge.shared.onLink = { link in Companion.shared.link = link }
+            _ = HubBridge.shared.startRelay()
+            HubBridge.shared.connectHub()
             if AppSettings.autoStart { Companion.shared.start() }
         }
     }
@@ -54,12 +58,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 /// The menu-bar icon: the monitor template image, with a small dot for the link state.
 struct MenuBarLabel: View {
-    let state: Companion.State
+    let summary: Companion.Summary
 
     var body: some View {
         let base = Self.icon
-        Image(nsImage: Self.badged(base, color: state.dotColor))
-            .accessibilityLabel("DeskHub: \(state.title)")
+        Image(nsImage: Self.badged(base, color: summary.dot))
+            .accessibilityLabel("DeskHub: \(summary.title)")
     }
 
     static let icon: NSImage = {

@@ -18,7 +18,7 @@ final class Companion: ObservableObject {
             switch self {
             case .stopped: return "Durduruldu"
             case .starting: return "Başlıyor…"
-            case .searching: return "Ekran aranıyor…"
+            case .searching: return "bağlanıyor…"
             case .connected: return "Ekrana bağlı"
             case .failed: return "Çalışmıyor"
             }
@@ -52,6 +52,34 @@ final class Companion: ObservableObject {
 
     @Published private(set) var state: State = .stopped
     @Published private(set) var lines: [String] = []
+    /// The app's own link to the hub (HubBridge).
+    @Published var link: HubBridge.Link = .idle
+
+    struct Summary: Equatable {
+        var title: String
+        var detail: String?
+        var dot: NSColor?
+    }
+
+    /// What the menu shows: the hub link first, then the Python engine behind it.
+    var summary: Summary {
+        switch link {
+        case .connected(let version):
+            if case .connected = state { return Summary(title: "Ekrana bağlı", detail: "Sürüm \(version)", dot: nil) }
+            let why = state.detail.map { ": \($0)" } ?? ""
+            return Summary(title: "Ekrana bağlı", detail: "Python motoru \(state.title.lowercased())\(why)",
+                           dot: .systemOrange)
+        case .connecting(let host):
+            return Summary(title: "Ekran aranıyor…", detail: host, dot: .systemOrange)
+        case .refused:
+            return Summary(title: "Token yanlış", detail: "Ekran token'ı kabul etmedi. Ayarlar'dan kontrol edin.",
+                           dot: .systemRed)
+        case .unreachable(let reason):
+            return Summary(title: "Ekrana ulaşılamıyor", detail: "\(reason). Yeniden deneniyor.", dot: .systemRed)
+        case .idle:
+            return Summary(title: state.title, detail: state.detail, dot: state.dotColor)
+        }
+    }
 
     private var process: Process?
     private var wantRunning = false
@@ -132,6 +160,9 @@ final class Companion: ObservableObject {
         env["PATH"] = Self.searchPath.joined(separator: ":")
         env["PYTHONUNBUFFERED"] = "1"
         env["DESKHUB_PARENT_PID"] = String(getpid())   // the companion stops if the app dies
+        if let port = HubBridge.shared.startRelay() {
+            env["DESKHUB_HUB_HOST"] = "127.0.0.1:\(port)"   // through the app, which holds the hub link
+        }
         p.environment = env
 
         let pipe = Pipe()
@@ -217,7 +248,7 @@ final class Companion: ObservableObject {
             }
             state = .connected(fw)
         } else if line.contains("hub not reachable") {
-            state = .searching("Ekrana ulaşılamıyor, yeniden deneniyor.")
+            state = .searching("uygulamaya bağlanıyor")
         } else if line.contains("turned the companion away") {
             state = .searching("Ekran token'ı kabul etmedi. Ayarlar'dan token'ı kontrol edin.")
         } else if line.contains("already running") {

@@ -158,7 +158,7 @@ void net_page_create(lv_obj_t *page)
     s_run_lbl = ui_label(s_run, g_font_16, COL_BG, "Run test");
     lv_obj_center(s_run_lbl);
 
-    s_offline = ui_label(ch, g_font_16, COL_DIM, "Start the companion app on your PC");
+    s_offline = ui_label(ch, g_font_16, COL_DIM, ui_pc("Start the companion app on your PC"));
     lv_obj_align(s_offline, LV_ALIGN_CENTER, 0, 10);
     net_refresh();
 }

@@ -43,6 +43,11 @@ float hub_pixel_aspect(void)
 
 // 800 wide, or wider on a panel with wide pixels so the UI fills it with round circles
 // (the backend squeezes it back to the panel's width).
+const char *hub_computer_name(void)
+{
+    return hub_cfg()->computer[0] ? hub_cfg()->computer : "Mac";
+}
+
 int hub_board_width(void)
 {
     static int w;

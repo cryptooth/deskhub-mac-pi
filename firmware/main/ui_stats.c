@@ -113,7 +113,7 @@ void stats_create(lv_obj_t *page)
         lv_obj_set_style_radius(b, (SWITCH_H - 8) / 2, 0);
         lv_obj_set_style_bg_color(b, lv_color_hex(COL_ACCENT), 0);
         lv_obj_set_ext_click_area(b, 6);
-        lv_obj_t *l = ui_label(b, g_font_16, COL_MUTED, labels[i]);
+        lv_obj_t *l = ui_label(b, g_font_16, COL_MUTED, ui_pc(labels[i]));
         lv_obj_center(l);
         lv_obj_add_event_cb(b, seg_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
         s_seg[i] = b;
@@ -162,7 +162,7 @@ void stats_create(lv_obj_t *page)
     lv_chart_set_all_value(s_chart, s_cpu_ser, LV_CHART_POINT_NONE);
     lv_chart_set_all_value(s_chart, s_gpu_ser, LV_CHART_POINT_NONE);
 
-    s_offline = ui_label(c, g_font_20, COL_DIM, "Start the companion app on your PC");
+    s_offline = ui_label(c, g_font_20, COL_DIM, ui_pc("Start the companion app on your PC"));
     lv_obj_center(s_offline);
     stats_set_view(0);
 }

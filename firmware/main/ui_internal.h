@@ -102,6 +102,9 @@ lv_font_t *ui_clock_font(int px, lv_font_t **old);
 lv_font_t *ui_date_font(int px, lv_font_t **old);   // NULL if the font could not be made
 lv_font_t *ui_header_font(void);
 const lv_image_dsc_t *ui_agent_logo(int size);  // 24 or 32 px, for the agent in g_claude
+// `text` with the word "PC" swapped for the companion's computer: "PC" on the ESP32
+// board, hub.conf's `computer` on the Pi hub ("Mac" by default). Returns a short-lived buffer.
+const char *ui_pc(const char *text);
 const char *ui_agent_name(void);                // "Claude Code" / "Codex" / "Antigravity"
 uint32_t ui_agent_color(void);                  // brand accent for charts and badges
 

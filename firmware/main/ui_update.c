@@ -53,7 +53,7 @@ static void build(void)
 
     ui_label(card, g_icon_48, COL_ACCENT, ICON_SYSTEM_UPDATE);
     s_title = ui_label(card, g_font_24, COL_TEXT, "Install a firmware update?");
-    s_sub = ui_label(card, g_font_16, COL_MUTED, "Your PC sent a new version of Desk Hub.");
+    s_sub = ui_label(card, g_font_16, COL_MUTED, ui_pc("Your PC sent a new version of Desk Hub."));
     lv_obj_set_width(s_sub, 500);
     lv_obj_set_style_text_align(s_sub, LV_TEXT_ALIGN_CENTER, 0);
 
@@ -76,7 +76,7 @@ void ui_update_show(void)
     if (!s_root) build();
     if (ui_saver_shown()) ui_saver_show(false);
     lv_label_set_text(s_title, "Install a firmware update?");
-    lv_label_set_text(s_sub, "Your PC sent a new version of Desk Hub.");
+    lv_label_set_text(s_sub, ui_pc("Your PC sent a new version of Desk Hub."));
     lv_obj_remove_flag(s_buttons, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(s_bar, LV_OBJ_FLAG_HIDDEN);
     lv_obj_remove_flag(s_root, LV_OBJ_FLAG_HIDDEN);

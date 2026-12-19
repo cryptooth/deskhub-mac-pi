@@ -11,6 +11,8 @@
 // The Pi hub picks its width at start-up: wider than 800 on panels whose pixels
 // aren't square (the Raspberry Pi 7" display), so the UI fills them and stays round.
 int hub_board_width(void);
+// What the screens call the companion's computer (hub.conf `computer`, default "Mac").
+const char *hub_computer_name(void);
 #define BOARD_WIDTH      hub_board_width()
 #define BOARD_WIDTH_MAX  960
 #else

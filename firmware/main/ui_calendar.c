@@ -160,7 +160,7 @@ void calendar_refresh(bool force)
     } else {
         lv_obj_remove_flag(s_empty, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_empty_sub, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_empty_sub, g_pc_online ? "Add one with deskhub-calendars on your PC"
-                                                   : "Start the companion app on your PC");
+        lv_label_set_text(s_empty_sub, g_pc_online ? ui_pc("Add one with deskhub-calendars on your PC")
+                                                   : ui_pc("Start the companion app on your PC"));
     }
 }

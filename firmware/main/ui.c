@@ -1,5 +1,6 @@
 #include "ui.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -283,6 +284,34 @@ lv_obj_t *ui_caption(lv_obj_t *parent, const char *text)
 void ui_bar_set_color(lv_obj_t *bar, uint32_t color)
 {
     lv_obj_set_style_bg_color(bar, lv_color_hex(color), LV_PART_INDICATOR);
+}
+
+const char *ui_pc(const char *text)
+{
+#ifdef DESKHUB_HOST
+    const char *name = hub_computer_name();
+#else
+    const char *name = "PC";
+#endif
+    if (!text || !strcmp(name, "PC")) return text;
+    static char bufs[8][128];
+    static int next;
+    char *out = bufs[next];
+    next = (next + 1) % 8;
+    size_t o = 0, nl = strlen(name);
+    for (const char *t = text; *t && o + 1 < sizeof(bufs[0]);) {
+        bool word = t[0] == 'P' && t[1] == 'C' && (t == text || !isalnum((unsigned char)t[-1])) &&
+                    !isalnum((unsigned char)t[2]);
+        if (word && o + nl < sizeof(bufs[0])) {
+            memcpy(out + o, name, nl);
+            o += nl;
+            t += 2;
+        } else {
+            out[o++] = *t++;
+        }
+    }
+    out[o] = 0;
+    return out;
 }
 
 lv_obj_t *ui_label(lv_obj_t *parent, const lv_font_t *font, uint32_t color, const char *text)

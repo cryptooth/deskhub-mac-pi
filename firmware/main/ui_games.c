@@ -296,8 +296,8 @@ void games_refresh(void)
     } else {
         lv_obj_add_flag(s_now_box, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_idle_sub, !s->valid ? (g_pc_online ? "Waiting for the PC" : "PC offline")
-                                      : !s->found ? "Steam isn't installed on the PC"
+        lv_label_set_text(s_idle_sub, !s->valid ? (g_pc_online ? ui_pc("Waiting for the PC") : ui_pc("PC offline"))
+                                      : !s->found ? ui_pc("Steam isn't installed on the PC")
                                       : "Start a game, or pick one below");
     }
     const int rows = (IMG_H - 24) / 27;   // friend rows that fit in the card

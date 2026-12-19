@@ -313,9 +313,9 @@ static void split_create(lv_obj_t *page)
 
 static void split_refresh_pc(void)
 {
-    row_fill(&s_rows[0], &g_media, g_media.active ? g_media.source : "This PC",
-             g_pc_online ? "Nothing playing on this PC" : "PC offline",
-             g_pc_online ? "" : "Start the companion app on your PC", "");
+    row_fill(&s_rows[0], &g_media, g_media.active ? g_media.source : ui_pc("This PC"),
+             g_pc_online ? ui_pc("Nothing playing on this PC") : ui_pc("PC offline"),
+             g_pc_online ? "" : ui_pc("Start the companion app on your PC"), "");
 }
 
 void media_refresh_server(void)
@@ -461,8 +461,8 @@ void media_refresh(void)
     if (!m->active) {
         lv_obj_add_flag(s_body, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_empty, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_empty_sub, g_pc_online ? "Play something on your PC"
-                                                   : "Start the companion app on your PC");
+        lv_label_set_text(s_empty_sub, g_pc_online ? ui_pc("Play something on your PC")
+                                                   : ui_pc("Start the companion app on your PC"));
         return;
     }
     lv_obj_remove_flag(s_body, LV_OBJ_FLAG_HIDDEN);

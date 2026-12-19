@@ -24,6 +24,7 @@ typedef struct {
     int rotate;             // 0, 90, 180 or 270
     float pixel_aspect;     // a panel pixel's width / height; 0 = from the panel's size in mm
     bool touch_swap_xy, touch_invert_x, touch_invert_y;
+    char computer[32];      // what the screens call the companion's computer ("Mac")
     char backlight[128];    // "auto", "none" or a /sys/class/backlight/<name> folder
     int window_scale;       // SDL window: 1 or 2
     char state_dir[256];    // where the settings the board keeps (NVS) go

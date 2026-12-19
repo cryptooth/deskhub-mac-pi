@@ -18,10 +18,10 @@ import urllib.request
 
 CONF = os.environ.get("DESKHUB_CONFIG", "/etc/deskhub/hub.conf")
 ORDER = ["token", "city", "latitude", "longitude", "tz", "fahrenheit", "clock_24h", "screen_off_min",
-         "port", "backend", "fbdev", "touch", "rotate", "touch_swap_xy", "touch_invert_x", "touch_invert_y",
+         "computer", "port", "backend", "fbdev", "touch", "rotate", "touch_swap_xy", "touch_invert_x", "touch_invert_y",
          "backlight"]
 DEFAULTS = {"token": "", "city": "Istanbul", "latitude": "41.0082", "longitude": "28.9784", "tz": "",
-            "fahrenheit": "no", "clock_24h": "yes", "screen_off_min": "0", "port": "80", "backend": "fbdev",
+            "fahrenheit": "no", "clock_24h": "yes", "screen_off_min": "0", "computer": "Mac", "port": "80", "backend": "fbdev",
             "fbdev": "/dev/fb0", "touch": "auto", "rotate": "0", "touch_swap_xy": "no", "touch_invert_x": "no",
             "touch_invert_y": "no", "backlight": "auto"}
 COMMENTS = {
@@ -29,6 +29,7 @@ COMMENTS = {
     "city": "Weather: the name shown, and where (Open-Meteo).",
     "tz": "POSIX TZ string; empty = the Pi's own time zone (sudo timedatectl set-timezone ...).",
     "screen_off_min": "Turn the screen off after this many idle minutes (0 = never).",
+    "computer": "What the screens call the computer the companion runs on (Mac, PC, ...).",
     "backend": "fbdev (the Pi's screen), or headless.",
     "touch": "auto, or a /dev/input/eventN device.",
     "rotate": "0, 90, 180 or 270 (an upside-down 7\" screen: 180). Touch follows.",

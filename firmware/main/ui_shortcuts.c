@@ -55,7 +55,7 @@ void shortcuts_create(lv_obj_t *page)
     lv_obj_align(icon, LV_ALIGN_CENTER, 0, -40);
     lv_obj_t *msg = ui_label(s_empty, g_font_24, COL_MUTED, "No shortcuts yet");
     lv_obj_align(msg, LV_ALIGN_CENTER, 0, 24);
-    lv_obj_t *sub = ui_label(s_empty, g_font_16, COL_DIM, "Start the companion app on your PC");
+    lv_obj_t *sub = ui_label(s_empty, g_font_16, COL_DIM, ui_pc("Start the companion app on your PC"));
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, 56);
 }
 

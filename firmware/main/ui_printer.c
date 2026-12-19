@@ -213,8 +213,8 @@ void printer_refresh(void)
     if (g_printer_count == 0) {
         lv_obj_add_flag(s_body, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_empty, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_empty_sub, g_pc_online ? "Add one with deskhub-printers on your PC"
-                                                   : "Start the companion app on your PC");
+        lv_label_set_text(s_empty_sub, g_pc_online ? ui_pc("Add one with deskhub-printers on your PC")
+                                                   : ui_pc("Start the companion app on your PC"));
         return;
     }
     lv_obj_remove_flag(s_body, LV_OBJ_FLAG_HIDDEN);

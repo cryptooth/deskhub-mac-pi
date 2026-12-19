@@ -739,7 +739,7 @@ void home_refresh_github(void)
     const hub_github_t *g = &g_github;
     char buf[80], n[16], priv[32] = "";
     if (!g->valid) {
-        const char *why = g_pc_online ? "Waiting for the PC" : "PC offline";
+        const char *why = g_pc_online ? ui_pc("Waiting for the PC") : ui_pc("PC offline");
         lv_label_set_text(s_gh_total, why);
         lv_label_set_text(s_gh_side_val, "--");
         lv_label_set_text(s_gh_side_sub, why);
@@ -1039,7 +1039,7 @@ static void claude_limit(int i, bool has, float pct, time_t reset, const char *p
         lv_label_set_text(s_cl_val[i], "--");
         lv_obj_set_style_text_color(s_cl_val[i], lv_color_hex(COL_MUTED), 0);
         lv_bar_set_value(s_cl_bar[i], 0, LV_ANIM_OFF);
-        lv_label_set_text(s_cl_sub[i], !g_pc_online ? "PC offline" : !g_claude.valid ? "Waiting for PC"
+        lv_label_set_text(s_cl_sub[i], !g_pc_online ? ui_pc("PC offline") : !g_claude.valid ? ui_pc("Waiting for PC")
                           : g_claude.needs_signin ? "Signed out" : "No data yet");
         return;
     }
@@ -1300,7 +1300,7 @@ void home_refresh_media(void)
     const hub_media_t *m = server ? &g_server.now : &g_media;
     bool active = m->active;
     lv_label_set_text(s_md_title, active ? m->title : "Nothing playing");
-    lv_label_set_text(s_md_artist, active ? m->artist : (g_pc_online ? "" : "PC offline"));
+    lv_label_set_text(s_md_artist, active ? m->artist : (g_pc_online ? "" : ui_pc("PC offline")));
     lv_label_set_text(lv_obj_get_child(s_md_btn, 0), m->playing ? ICON_PAUSE : ICON_PLAY_ARROW);
     if (active && !m->no_controls) lv_obj_remove_flag(s_md_btn, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(s_md_btn, LV_OBJ_FLAG_HIDDEN);
@@ -1408,7 +1408,7 @@ void home_refresh_game(void)
     if (!g) {
         lv_label_set_text(s_gm_cap, "STEAM");
         lv_obj_set_style_text_color(s_gm_cap, lv_color_hex(COL_MUTED), 0);
-        lv_label_set_text(s_gm_sub, !s->valid ? (g_pc_online ? "Waiting for the PC" : "PC offline")
+        lv_label_set_text(s_gm_sub, !s->valid ? (g_pc_online ? ui_pc("Waiting for the PC") : ui_pc("PC offline"))
                                     : s->found ? "No games played yet" : "Steam not found");
         lv_label_set_text(s_gm_name, "");
     } else if (s->playing) {
@@ -1448,7 +1448,7 @@ void home_refresh_net(void)
     if (!n->valid) {
         lv_label_set_text(s_nt_state, "");
         lv_label_set_text(s_nt_lat, "--");
-        lv_label_set_text(s_nt_sub, g_pc_online ? "Waiting for the PC" : "PC offline");
+        lv_label_set_text(s_nt_sub, g_pc_online ? ui_pc("Waiting for the PC") : ui_pc("PC offline"));
         return;
     }
     lv_label_set_text(s_nt_state, n->online ? "Online" : "Offline");

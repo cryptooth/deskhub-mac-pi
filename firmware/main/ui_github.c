@@ -382,7 +382,7 @@ void github_page_refresh(void)
     const hub_github_t *g = &g_github;
     char buf[160], a[16];
     if (!g->valid) {
-        const char *why = g_pc_online ? "Waiting for the PC" : "PC offline";
+        const char *why = g_pc_online ? ui_pc("Waiting for the PC") : ui_pc("PC offline");
         lv_label_set_text(s_sum, why);
         lv_label_set_text(s_st_val, "--");
         lv_label_set_text(s_st_txt[0], "--");

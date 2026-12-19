@@ -331,7 +331,7 @@ void claude_create(lv_obj_t *page)
     }
 
     // In the history card's header, where it can't sit on the chart.
-    s_offline = ui_label(hist, g_font_14, COL_DIM, "Start the companion app on your PC");
+    s_offline = ui_label(hist, g_font_14, COL_DIM, ui_pc("Start the companion app on your PC"));
     lv_obj_align(s_offline, LV_ALIGN_TOP_RIGHT, 0, 0);
 
     claude_refresh();
@@ -407,7 +407,7 @@ static void refresh_limits(void)
         show_bar(&s_7d, false);
         lv_label_set_text(s_7d.big, "--");
         lv_label_set_text(s_7d.reset, "Claude Code is signed out");
-        lv_label_set_text(s_7d.sub, "Run claude on your PC, then /login");
+        lv_label_set_text(s_7d.sub, ui_pc("Run claude on your PC, then /login"));
     } else {
         show_bar(&s_7d, false);
         lv_label_set_text(s_7d.big, "--");

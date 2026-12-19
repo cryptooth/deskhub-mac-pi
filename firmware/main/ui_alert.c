@@ -185,7 +185,7 @@ static void build_ai(lv_obj_t *host)
     lv_obj_set_height(p->detail, 20);
     lv_obj_align(p->detail, LV_ALIGN_TOP_LEFT, 0, 86);
 
-    lv_obj_t *show = pill(p->root, "Show on PC", true, on_focus);
+    lv_obj_t *show = pill(p->root, ui_pc("Show on PC"), true, on_focus);
     lv_obj_align(show, LV_ALIGN_BOTTOM_RIGHT, 0, 0);
     lv_obj_t *later = pill(p->root, "Not now", false, on_dismiss);
     lv_obj_align(later, LV_ALIGN_BOTTOM_RIGHT, -180, 0);

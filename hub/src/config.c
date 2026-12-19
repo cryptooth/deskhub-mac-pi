@@ -47,6 +47,7 @@ static void set_defaults(void)
     strlcpy(c->fbdev, "/dev/fb0", sizeof(c->fbdev));
     strlcpy(c->touch, "auto", sizeof(c->touch));
     strlcpy(c->backlight, "auto", sizeof(c->backlight));
+    strlcpy(c->computer, "Mac", sizeof(c->computer));
     c->window_scale = 1;
 }
 
@@ -79,7 +80,7 @@ bool hub_cfg_set(const char *key, const char *val)
     BOOL(fahrenheit) BOOL(clock_24h) INT(screen_off_min)
     INT(port) STR(backend) STR(fbdev) STR(touch) INT(rotate) FLOAT(pixel_aspect)
     BOOL(touch_swap_xy) BOOL(touch_invert_x) BOOL(touch_invert_y)
-    STR(backlight) INT(window_scale) STR(state_dir)
+    STR(computer) STR(backlight) INT(window_scale) STR(state_dir)
     return false;
 }
 

@@ -8,6 +8,15 @@ Add entries under **Unreleased** as changes land. When releasing, rename it to t
 new version and date (`## [0.2.0] - 2026-12-15`) and start a fresh Unreleased above it.
 Group bullets under Added, Changed, Fixed or Removed, written for people using the hub.
 
+## DeskHub for Mac 1.1 (2026-12-19)
+
+The fork's first release: a Raspberry Pi hub and a native macOS app.
+
+- **Raspberry Pi hub** (`hub/`): the original screens built for Linux, drawn straight to the official 7" touch display (fbdev + evdev), with runtime settings in `/etc/deskhub/hub.conf`, an installer, and `/screenshot` and `/tap` endpoints.
+- **DeskHub.app**: a Swift menu-bar app that replaces the Python companion on the Mac: Mac stats (CPU temperature, fans, GPU, disk), Calendar.app events plus ICS/iCloud feeds, now playing from any app, shortcut tiles (including Shortcuts.app), display sleep, Claude Code / Codex / Antigravity limits and waiting alerts (`deskhub-hook`), Bambu Lab printers over MQTT, internet stats and speed test, GitHub contributions, games, and the settings page.
+- Signed with a Developer ID and notarized; universal (Apple Silicon and Intel), macOS 14+.
+- Screens say "Mac" instead of "PC" when the companion is a Mac; the Stats page shows a Disk card where there is no VRAM.
+
 ## [Unreleased]
 
 ## [0.2.0] - 2026-12-14

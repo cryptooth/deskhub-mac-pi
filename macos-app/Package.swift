@@ -10,6 +10,11 @@ let package = Package(
         .executableTarget(
             name: "DeskHub",
             path: "Sources/DeskHub"
+        ),
+        // Claude Code hook command, shipped inside DeskHub.app/Contents/MacOS.
+        .executableTarget(
+            name: "deskhub-hook",
+            path: "Sources/deskhub-hook"
         )
     ]
 )

@@ -12,11 +12,14 @@ trap 'rm -rf "$STAGE"' EXIT
 APP=$STAGE/DeskHub.app
 
 swift build -c release --product DeskHub
+swift build -c release --product deskhub-hook
 BIN=$(swift build -c release --show-bin-path)/DeskHub
+HOOK=$(swift build -c release --show-bin-path)/deskhub-hook
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/DeskHub"
+cp "$HOOK" "$APP/Contents/MacOS/deskhub-hook"   # Claude Code hook command
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 
@@ -33,6 +36,7 @@ rm -rf "$ICONSET"
 xattr -cr "$APP"
 
 # Ad-hoc signature: enough to run on this Mac and for launch-at-login.
+codesign --force --sign - --timestamp=none "$APP/Contents/MacOS/deskhub-hook"
 codesign --force --sign - --timestamp=none "$APP"
 # A ".noindex" folder keeps Spotlight from offering this copy next to the installed one.
 OUT=build.noindex

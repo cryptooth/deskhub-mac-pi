@@ -52,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MacCalendar.shared.start()
             MacMedia.shared.start()
             Board.shared.start()
+            AIUsage.shared.start()
             if AppSettings.autoStart { Companion.shared.start() }
         }
     }

@@ -1,0 +1,367 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB257AD818A66F65185FB229 /* settings in Resources */ = {isa = PBXBuildFile; fileRef = 90C0235F4CB226F5BD0405C8 /* settings */; };
+		A3CE876236AC257EA80D968D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1E221B85AE5BFAE9FF860D47 /* Assets.xcassets */; };
+		7FC2DE76FFE4051AFD8746F7 /* MenuBarIconTemplate.png in Resources */ = {isa = PBXBuildFile; fileRef = 86F5D82D2F13D42737C2979E /* MenuBarIconTemplate.png */; };
+		A4A2BD698F12DF7DA18E2D8C /* MenuBarIconTemplate@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 10323F12343F6D65A58BE11B /* MenuBarIconTemplate@2x.png */; };
+		4572B589402AE12CD49F5346 /* deskhub-hook in Embed Hook */ = {isa = PBXBuildFile; fileRef = 0021DCCE3E51BA7A88469BB5 /* deskhub-hook */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		AAADBA89742172EC773ADF95 /* Inter-Medium.ttf in Fonts */ = {isa = PBXBuildFile; fileRef = 6DC76FA392CA8747D978F819 /* Inter-Medium.ttf */; };
+		3138E9B403E6894559447EE3 /* Inter-SemiBold.ttf in Fonts */ = {isa = PBXBuildFile; fileRef = 3B9C40B83F2C5C08E5FCD809 /* Inter-SemiBold.ttf */; };
+		A7A0202583492065251DDACB /* MaterialIcons-Regular.ttf in Fonts */ = {isa = PBXBuildFile; fileRef = C1BD2264E417FFE493152155 /* MaterialIcons-Regular.ttf */; };
+		814D8F2CC9235FA07865A797 /* LICENSE-MaterialIcons.txt in Fonts */ = {isa = PBXBuildFile; fileRef = 2094D915F3923A0A1045B55C /* LICENSE-MaterialIcons.txt */; };
+		43AAF34EE0C21538CB3D8533 /* OFL-Inter.txt in Fonts */ = {isa = PBXBuildFile; fileRef = 78203A74A8D5224A821C1B53 /* OFL-Inter.txt */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		36B4A760C872279F2315E6D4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CB523C662033891B5047DDDD;
+			remoteInfo = "deskhub-hook";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		ABAA71B04213EF97452427DD /* Embed Hook */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				4572B589402AE12CD49F5346 /* deskhub-hook in Embed Hook */,
+			);
+			name = "Embed Hook";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		63EF4EDB118E97CEF83DAF7A /* Fonts */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = settings/fonts;
+			dstSubfolderSpec = 7;
+			files = (
+				AAADBA89742172EC773ADF95 /* Inter-Medium.ttf in Fonts */,
+				3138E9B403E6894559447EE3 /* Inter-SemiBold.ttf in Fonts */,
+				A7A0202583492065251DDACB /* MaterialIcons-Regular.ttf in Fonts */,
+				814D8F2CC9235FA07865A797 /* LICENSE-MaterialIcons.txt in Fonts */,
+				43AAF34EE0C21538CB3D8533 /* OFL-Inter.txt in Fonts */,
+			);
+			name = Fonts;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		3CA52AE3D2E29EC653EDD3C6 /* DeskHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeskHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0021DCCE3E51BA7A88469BB5 /* deskhub-hook */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "deskhub-hook"; sourceTree = BUILT_PRODUCTS_DIR; };
+		90C0235F4CB226F5BD0405C8 /* settings */ = {isa = PBXFileReference; lastKnownFileType = folder; name = settings; path = Resources/settings; sourceTree = "<group>"; };
+		1E221B85AE5BFAE9FF860D47 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		86F5D82D2F13D42737C2979E /* MenuBarIconTemplate.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = MenuBarIconTemplate.png; path = Resources/MenuBarIconTemplate.png; sourceTree = "<group>"; };
+		10323F12343F6D65A58BE11B /* MenuBarIconTemplate@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "MenuBarIconTemplate@2x.png"; path = "Resources/MenuBarIconTemplate@2x.png"; sourceTree = "<group>"; };
+		4A592477F45C1CF231BFEC28 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Resources/Info.plist; sourceTree = "<group>"; };
+		A023E58BE5E4DFBF2DA7BE95 /* DeskHub.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = DeskHub.entitlements; path = Resources/DeskHub.entitlements; sourceTree = "<group>"; };
+		6DC76FA392CA8747D978F819 /* Inter-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Inter-Medium.ttf"; path = "../firmware/main/fonts/Inter-Medium.ttf"; sourceTree = "<group>"; };
+		3B9C40B83F2C5C08E5FCD809 /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Inter-SemiBold.ttf"; path = "../firmware/main/fonts/Inter-SemiBold.ttf"; sourceTree = "<group>"; };
+		C1BD2264E417FFE493152155 /* MaterialIcons-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "MaterialIcons-Regular.ttf"; path = "../firmware/main/fonts/MaterialIcons-Regular.ttf"; sourceTree = "<group>"; };
+		2094D915F3923A0A1045B55C /* LICENSE-MaterialIcons.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "LICENSE-MaterialIcons.txt"; path = "../firmware/main/fonts/LICENSE-MaterialIcons.txt"; sourceTree = "<group>"; };
+		78203A74A8D5224A821C1B53 /* OFL-Inter.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "OFL-Inter.txt"; path = "../firmware/main/fonts/OFL-Inter.txt"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C77E3C2BD92658F710989DA6 /* DeskHub */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Sources/DeskHub; sourceTree = "<group>"; };
+		EFC480D3EDD34932E11E24DD /* deskhub-hook */ = {isa = PBXFileSystemSynchronizedRootGroup; path = "Sources/deskhub-hook"; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FFEADA95D75BCDA2C6FBEAE0 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		AFAADCF38DC9DCF8208E7873 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		71DC27D9F8E3B109C877BFC4 = {
+			isa = PBXGroup;
+			children = (
+				C77E3C2BD92658F710989DA6 /* DeskHub */,
+				EFC480D3EDD34932E11E24DD /* deskhub-hook */,
+				1CFE6A7F539F480124812E35 /* Resources */,
+				113236722DEE1DC96F378B9D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1CFE6A7F539F480124812E35 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				4A592477F45C1CF231BFEC28 /* Info.plist */,
+				A023E58BE5E4DFBF2DA7BE95 /* DeskHub.entitlements */,
+				1E221B85AE5BFAE9FF860D47 /* Assets.xcassets */,
+				86F5D82D2F13D42737C2979E /* MenuBarIconTemplate.png */,
+				10323F12343F6D65A58BE11B /* MenuBarIconTemplate@2x.png */,
+				90C0235F4CB226F5BD0405C8 /* settings */,
+				524E9ABDCB19ACF63667455F /* Fonts */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		524E9ABDCB19ACF63667455F /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				6DC76FA392CA8747D978F819 /* Inter-Medium.ttf */,
+				3B9C40B83F2C5C08E5FCD809 /* Inter-SemiBold.ttf */,
+				C1BD2264E417FFE493152155 /* MaterialIcons-Regular.ttf */,
+				2094D915F3923A0A1045B55C /* LICENSE-MaterialIcons.txt */,
+				78203A74A8D5224A821C1B53 /* OFL-Inter.txt */,
+			);
+			name = Fonts;
+			sourceTree = "<group>";
+		};
+		113236722DEE1DC96F378B9D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3CA52AE3D2E29EC653EDD3C6 /* DeskHub.app */,
+				0021DCCE3E51BA7A88469BB5 /* deskhub-hook */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F01C2E624E08A72BC055B46F /* DeskHub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF7259B0DCBBE475EAB9296F /* Build configuration list for PBXNativeTarget "DeskHub" */;
+			buildPhases = (
+				F927BC1DF9D9402659F50E5D /* Sources */,
+				FFEADA95D75BCDA2C6FBEAE0 /* Frameworks */,
+				5B79E5318A231EABF0A6DD21 /* Resources */,
+				63EF4EDB118E97CEF83DAF7A /* Fonts */,
+				ABAA71B04213EF97452427DD /* Embed Hook */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E381041EC6097EF0345561C8 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C77E3C2BD92658F710989DA6 /* DeskHub */,
+			);
+			name = DeskHub;
+			productName = DeskHub;
+			productReference = 3CA52AE3D2E29EC653EDD3C6 /* DeskHub.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CB523C662033891B5047DDDD /* deskhub-hook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CAACDE9C95E13DFCF6666C02 /* Build configuration list for PBXNativeTarget "deskhub-hook" */;
+			buildPhases = (
+				BFF2811136DF1EE5A63FDAF6 /* Sources */,
+				AFAADCF38DC9DCF8208E7873 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				EFC480D3EDD34932E11E24DD /* deskhub-hook */,
+			);
+			name = "deskhub-hook";
+			productName = "deskhub-hook";
+			productReference = 0021DCCE3E51BA7A88469BB5 /* deskhub-hook */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "DeskHub" */;
+			developmentRegion = tr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				tr,
+				Base,
+			);
+			mainGroup = 71DC27D9F8E3B109C877BFC4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 113236722DEE1DC96F378B9D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F01C2E624E08A72BC055B46F /* DeskHub */,
+				CB523C662033891B5047DDDD /* deskhub-hook */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5B79E5318A231EABF0A6DD21 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3CE876236AC257EA80D968D /* Assets.xcassets in Resources */,
+				7FC2DE76FFE4051AFD8746F7 /* MenuBarIconTemplate.png in Resources */,
+				A4A2BD698F12DF7DA18E2D8C /* MenuBarIconTemplate@2x.png in Resources */,
+				BB257AD818A66F65185FB229 /* settings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F927BC1DF9D9402659F50E5D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		BFF2811136DF1EE5A63FDAF6 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E381041EC6097EF0345561C8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CB523C662033891B5047DDDD /* deskhub-hook */;
+			targetProxy = 36B4A760C872279F2315E6D4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AF0BF99E0D8E284C74CF4263 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_OPTIMIZATION_LEVEL = 0;
+			};
+			name = Debug;
+		};
+		090B55871C6DBA1E07CFA1D7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/DeskHub.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sweetdock.deskhub;
+				PRODUCT_NAME = DeskHub;
+				SKIP_INSTALL = NO;
+			};
+			name = Debug;
+		};
+		B89EF8E6EBA62E1AE08D84AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.sweetdock.deskhub.hook;
+				PRODUCT_NAME = "deskhub-hook";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		3A33CFC34A21E16D7B70BE39 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		2AA66827AD4D37A692F78300 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/DeskHub.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sweetdock.deskhub;
+				PRODUCT_NAME = DeskHub;
+				SKIP_INSTALL = NO;
+			};
+			name = Release;
+		};
+		8FC09D80A8E5F66800CC2433 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.sweetdock.deskhub.hook;
+				PRODUCT_NAME = "deskhub-hook";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "DeskHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF0BF99E0D8E284C74CF4263 /* Debug */,
+				3A33CFC34A21E16D7B70BE39 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF7259B0DCBBE475EAB9296F /* Build configuration list for PBXNativeTarget "DeskHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				090B55871C6DBA1E07CFA1D7 /* Debug */,
+				2AA66827AD4D37A692F78300 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CAACDE9C95E13DFCF6666C02 /* Build configuration list for PBXNativeTarget "deskhub-hook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B89EF8E6EBA62E1AE08D84AB /* Debug */,
+				8FC09D80A8E5F66800CC2433 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

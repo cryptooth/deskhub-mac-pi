@@ -21,6 +21,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/DeskHub"
 cp "$HOOK" "$APP/Contents/MacOS/deskhub-hook"   # Claude Code hook command
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# Info.plist is shared with the Xcode project, which fills in the bundle id.
+plutil -replace CFBundleIdentifier -string com.kayhanbelek.deskhub "$APP/Contents/Info.plist"
 cp Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 # The settings page (served by the app) and the board's fonts for its preview.
 rm -rf "$APP/Contents/Resources/settings" && cp -R Resources/settings "$APP/Contents/Resources/settings"
@@ -55,7 +57,7 @@ if [[ "${1:-}" == "--install" ]]; then
   [[ -w "$DEST" ]] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }
   # Quit politely so the app stops its companion (a bare SIGTERM would orphan it).
   if pgrep -x DeskHub >/dev/null; then
-    osascript -e 'tell application id "com.sweetdock.deskhub" to quit' >/dev/null 2>&1 || true
+    osascript -e 'tell application id "com.kayhanbelek.deskhub" to quit' >/dev/null 2>&1 || true
     for _ in $(seq 1 30); do pgrep -x DeskHub >/dev/null || break; sleep 0.1; done
     pkill -x DeskHub 2>/dev/null || true
   fi

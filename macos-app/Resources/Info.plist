@@ -2,31 +2,49 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleName</key><string>DeskHub</string>
-	<key>CFBundleDisplayName</key><string>DeskHub</string>
-	<key>CFBundleIdentifier</key><string>com.sweetdock.deskhub</string>
-	<key>CFBundleExecutable</key><string>DeskHub</string>
-	<key>CFBundleIconFile</key><string>AppIcon</string>
-	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.0</string>
-	<key>CFBundleVersion</key><string>1</string>
-	<key>CFBundleDevelopmentRegion</key><string>tr</string>
-	<key>LSMinimumSystemVersion</key><string>14.0</string>
-	<key>LSUIElement</key><true/>
-	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
-	<key>NSHumanReadableCopyright</key><string>Based on deskhub by Zachary Inserra (MIT).</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>DeskHub, masaüstü ekranınıza (Raspberry Pi) yerel ağ üzerinden bağlanır.</string>
-	<key>NSBonjourServices</key>
-	<array><string>_deskhub._tcp</string><string>_http._tcp</string></array>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>DeskHub, Takvim uygulamasındaki etkinliklerinizi masaüstü ekranında gösterir.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>DeskHub, çalan şarkıyı ekranda göstermek için Music ve Spotify'a sorar.</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>tr</string>
+	<key>CFBundleDisplayName</key>
+	<string>DeskHub</string>
+	<key>CFBundleExecutable</key>
+	<string>DeskHub</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleName</key>
+	<string>DeskHub</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsLocalNetworking</key><true/>
-		<key>NSAllowsArbitraryLoads</key><true/>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>DeskHub, çalan şarkıyı ekranda göstermek için Music ve Spotify'a sorar.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_deskhub._tcp</string>
+		<string>_http._tcp</string>
+	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>DeskHub, Takvim uygulamasındaki etkinliklerinizi masaüstü ekranında gösterir.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Based on deskhub by Zachary Inserra (MIT).</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>DeskHub, masaüstü ekranınıza (Raspberry Pi) yerel ağ üzerinden bağlanır.</string>
 </dict>
 </plist>

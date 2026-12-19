@@ -99,4 +99,4 @@ müzik, kısayollar, AI limitleri, yazıcı, internet, GitHub, oyunlar) ve ayar 
 
 ## Kasa (3D baskı)
 
-Resmi 7" ekran + Pi 3 A+ için 20° yatık kama kasa: `~/Documents/Projeler/CLAUDE/3D-Tasarim/tasarimlar/deskhub-pi-kasa` (build.py, baski/*.stl, NOTLAR.md).
+Resmi 7" ekran + Pi 3 A+ için 25° yatık tek gövde kama kasa: `~/Documents/Projeler/CLAUDE/3D-Tasarim/tasarimlar/deskhub-pi-kasa` (build.py, baski/*.stl, NOTLAR.md).

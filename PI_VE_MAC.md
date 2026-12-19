@@ -89,5 +89,5 @@ ayarı, oturum açılışında başlatma ve kayıt penceresi.
 
 ```sh
 cd macos-app
-scripts/build-app.sh --install   # ~/Applications/DeskHub.app olarak kurar ve açar
+scripts/build-app.sh --install   # /Applications/DeskHub.app olarak kurar ve açar
 ```

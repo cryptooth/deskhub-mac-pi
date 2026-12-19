@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build DeskHub.app (menu-bar app) into macos-app/build/.
 #   scripts/build-app.sh            build
-#   scripts/build-app.sh --install  also copy to ~/Applications and open it
+#   scripts/build-app.sh --install  also copy to /Applications (else ~/Applications) and open it
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -34,14 +34,17 @@ xattr -cr "$APP"
 
 # Ad-hoc signature: enough to run on this Mac and for launch-at-login.
 codesign --force --sign - --timestamp=none "$APP"
-mkdir -p build
-rm -rf build/DeskHub.app
-ditto --norsrc --noextattr "$APP" build/DeskHub.app
-echo "built $ROOT/build/DeskHub.app"
+# A ".noindex" folder keeps Spotlight from offering this copy next to the installed one.
+OUT=build.noindex
+rm -rf build   # older builds went here
+mkdir -p "$OUT"
+rm -rf "$OUT/DeskHub.app"
+ditto --norsrc --noextattr "$APP" "$OUT/DeskHub.app"
+echo "built $ROOT/$OUT/DeskHub.app"
 
 if [[ "${1:-}" == "--install" ]]; then
-  DEST="$HOME/Applications"
-  mkdir -p "$DEST"
+  DEST=/Applications
+  [[ -w "$DEST" ]] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }
   # Quit politely so the app stops its companion (a bare SIGTERM would orphan it).
   if pgrep -x DeskHub >/dev/null; then
     osascript -e 'tell application id "com.sweetdock.deskhub" to quit' >/dev/null 2>&1 || true
@@ -49,6 +52,8 @@ if [[ "${1:-}" == "--install" ]]; then
     pkill -x DeskHub 2>/dev/null || true
   fi
   rm -rf "$DEST/DeskHub.app"
+  # Only one installed copy: drop the one an older install put in ~/Applications.
+  [[ "$DEST" != "$HOME/Applications" ]] && rm -rf "$HOME/Applications/DeskHub.app"
   ditto --norsrc --noextattr "$APP" "$DEST/DeskHub.app"
   open "$DEST/DeskHub.app"
   echo "installed $DEST/DeskHub.app"

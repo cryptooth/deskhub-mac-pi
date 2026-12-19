@@ -17,7 +17,7 @@ Needs Xcode (or the Command Line Tools) and macOS 14+.
 
 ```sh
 cd macos-app
-scripts/build-app.sh --install   # builds build/DeskHub.app, copies it to ~/Applications, opens it
+scripts/build-app.sh --install   # builds build.noindex/DeskHub.app, copies it to /Applications, opens it
 ```
 
 The companion itself is set up as before (`cd companion && uv sync`, and

@@ -23,6 +23,10 @@ cp "$HOOK" "$APP/Contents/MacOS/deskhub-hook"   # Claude Code hook command
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 # Info.plist is shared with the Xcode project, which fills in the bundle id.
 plutil -replace CFBundleIdentifier -string com.kayhanbelek.deskhub "$APP/Contents/Info.plist"
+# ...and the version, from the project's MARKETING_VERSION / CURRENT_PROJECT_VERSION.
+PBX=DeskHub.xcodeproj/project.pbxproj
+plutil -replace CFBundleShortVersionString -string "$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' $PBX | head -1)" "$APP/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$(sed -n 's/.*CURRENT_PROJECT_VERSION = \(.*\);/\1/p' $PBX | head -1)" "$APP/Contents/Info.plist"
 cp Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 # The settings page (served by the app) and the board's fonts for its preview.
 rm -rf "$APP/Contents/Resources/settings" && cp -R Resources/settings "$APP/Contents/Resources/settings"

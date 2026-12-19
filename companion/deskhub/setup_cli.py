@@ -1177,7 +1177,10 @@ def main():
 
     print("Desk Hub setup. Press Enter to keep the value shown in brackets.\n"
           "To change one thing later, run: uv run deskhub-setup <topic> (see --help).")
-    if step_hub_kind(config_path) == "pi":
+    # --firmware names the ESP32 firmware folder, so that hub needs no question.
+    if args.firmware:
+        save_section(config_path, "hub", {"kind": "esp32"})
+    elif step_hub_kind(config_path) == "pi":
         step_pi_hub(config_path)
         companion_steps(config_path)
         step_startup(config_path)

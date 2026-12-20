@@ -8,6 +8,13 @@ Add entries under **Unreleased** as changes land. When releasing, rename it to t
 new version and date (`## [0.2.0] - 2026-12-15`) and start a fresh Unreleased above it.
 Group bullets under Added, Changed, Fixed or Removed, written for people using the hub.
 
+## DeskHub for Mac 1.2 (2026-12-20)
+
+- **Display page** on the hub, always in the bar: brightness slider and presets, night dimming between two times, screen off until the next touch, rotate 180°.
+- Key-combo shortcuts say when DeskHub lacks Accessibility and open the setting.
+- Raspberry Pi: no console text over the screen at boot (the hub takes tty1; boot messages go to tty3).
+- The example config is written for the Mac.
+
 ## DeskHub for Mac 1.1 (2026-12-19)
 
 The fork's first release: a Raspberry Pi hub and a native macOS app.

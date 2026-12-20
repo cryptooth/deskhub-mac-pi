@@ -36,6 +36,10 @@ Unzip, move it to Applications, open it. macOS 14 or later, Apple Silicon or Int
 <td width="50%" valign="top"><img src="docs/screenshots-pi/weather.png" width="100%"><br><b>Weather</b>: fetched by the Pi itself, works with the Mac off</td>
 <td width="50%" valign="top"><img src="docs/screenshots-pi/shortcuts.png" width="100%"><br><b>Shortcuts</b>: key combos, apps, URLs, Shortcuts.app, volume, mic, lock</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/display.png" width="100%"><br><b>Display</b>: brightness, night dimming, screen off, rotate 180°</td>
+<td width="50%" valign="top"></td>
+</tr>
 </table>
 
 Also: a timer/Pomodoro, a games page, GitHub contributions, a configurable 5×3 Home grid,

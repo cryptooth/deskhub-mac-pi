@@ -85,6 +85,9 @@ bool ui_media_has_art(void);
 bool ui_server_has_art(void);
 void ui_send_server(const char *cmd, int value);
 void ui_show_page(int page);
+// The sound panel (Display page, only where board_has_sound()).
+void sound_init(void);
+void sound_panel_open(void);
 
 enum { PAGE_HOME, PAGE_STATS, PAGE_CLAUDE, PAGE_CALENDAR, PAGE_WEATHER, PAGE_MEDIA, PAGE_PRINTER, PAGE_SHORTCUTS, PAGE_TIMER, PAGE_GAMES, PAGE_NETWORK,
        PAGE_GITHUB, PAGE_DISPLAY, PAGE_HA, PAGE_COUNT };

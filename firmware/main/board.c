@@ -204,3 +204,16 @@ int board_rotation(void)
 {
     return 0;
 }
+
+bool board_has_sound(void)
+{
+    return false;
+}
+
+void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speakers)
+{
+    (void)bass_db;
+    (void)treble_db;
+    (void)loudness;
+    (void)small_speakers;
+}

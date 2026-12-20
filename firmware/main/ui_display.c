@@ -1,6 +1,7 @@
 // Display page: the backlight level (a slider and presets), night dimming (a lower
 // level between two times of day) and a button that turns the screen off until the
-// next touch. Everything is saved to NVS and works without the computer. Always in
+// next touch; on a Pi with a sound hat, a button opens the sound panel (ui_sound.c).
+// Everything is saved to NVS and works without the computer. Always in
 // the navigation bar, so the screen can be dimmed at any time.
 //
 // Night dimming only lowers the level while the screen is on; when the computer
@@ -151,6 +152,12 @@ static void rotate_cb(lv_event_t *e)
     esp_restart();
 }
 
+static void sound_cb(lv_event_t *e)
+{
+    (void)e;
+    sound_panel_open();
+}
+
 static void off_cb(lv_event_t *e)
 {
     (void)e;
@@ -238,13 +245,19 @@ void display_page_create(lv_obj_t *page)
     lv_obj_set_pos(s_status, 150, -2);
     lv_obj_t *off = ui_round_button(card, 44, COL_CARD_HI, g_icon_24, ICON_POWER_SETTINGS, off_cb, NULL);
     lv_obj_align(off, LV_ALIGN_TOP_RIGHT, 0, -8);
-    int vx = -60;
+    int bx = -56;   // the next button to the left of the power button
     if (board_can_rotate()) {
         // Turn the picture (and touch) upside down, for a screen mounted the other way up.
         lv_obj_t *rot = ui_round_button(card, 44, COL_CARD_HI, g_icon_24, ICON_SCREEN_ROTATION, rotate_cb, NULL);
-        lv_obj_align(rot, LV_ALIGN_TOP_RIGHT, -56, -8);
-        vx = -116;
+        lv_obj_align(rot, LV_ALIGN_TOP_RIGHT, bx, -8);
+        bx -= 56;
     }
+    if (board_has_sound()) {
+        lv_obj_t *snd = ui_round_button(card, 44, COL_CARD_HI, g_icon_24, ICON_VOLUME_UP, sound_cb, NULL);
+        lv_obj_align(snd, LV_ALIGN_TOP_RIGHT, bx, -8);
+        bx -= 56;
+    }
+    int vx = bx - 4;
     s_value = ui_label(card, g_font_32, COL_TEXT, "");
     lv_obj_align(s_value, LV_ALIGN_TOP_RIGHT, vx, -6);
 
@@ -311,6 +324,7 @@ void display_page_create(lv_obj_t *page)
         lv_obj_align(note, LV_ALIGN_TOP_MID, 0, 4);
     }
 
+    sound_init();   // the saved sound settings, where there is a sound hat
     apply();   // the saved level (or the night level), from boot on
     lv_timer_create(tick_cb, 30 * 1000, NULL);
 }

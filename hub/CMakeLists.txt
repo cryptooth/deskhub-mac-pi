@@ -71,6 +71,7 @@ add_executable(deskhub-hub
   ${FW_MAIN}/ui_github.c
   ${FW_MAIN}/ui_display.c
   ${FW_MAIN}/ui_ha.c
+  ${FW_MAIN}/ui_sound.c
   ${FW_MAIN}/ui_saver.c
   ${FW_MAIN}/ui_update.c
   ${FW_MAIN}/logos.c
@@ -83,6 +84,7 @@ add_executable(deskhub-hub
   src/sha1.c
   src/http_client_curl.c
   src/board_host.c
+  src/sound_host.c
   src/net_host.c
   src/ota_host.c
   src/backend_fbdev.c

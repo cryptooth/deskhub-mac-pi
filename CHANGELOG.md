@@ -8,6 +8,10 @@ Add entries under **Unreleased** as changes land. When releasing, rename it to t
 new version and date (`## [0.2.0] - 2026-12-15`) and start a fresh Unreleased above it.
 Group bullets under Added, Changed, Fixed or Removed, written for people using the hub.
 
+## Unreleased
+
+- Raspberry Pi: optional **AirPlay speaker** with a DAC hat (`hub/scripts/setup-sound.sh`, Shairport Sync). A speaker button on the Display page opens a sound panel: bass, treble, loudness and a filter for small speakers, heard at once while music plays (no restart) and kept across reboots. Pi firmware only; the Mac app is unchanged.
+
 ## DeskHub for Mac 1.3 (2026-12-20)
 
 - **Home Assistant page** (optional): connect with a long-lived access token (kept in the keychain), then place entities on a 6 × 4 grid in settings, with the same drag, resize and swap editor as Home. On the board a tap switches lights, plugs, fans, covers, locks and media; scenes, scripts and buttons run; sensors show their value. Big cards get a brightness or position slider, and − / + for a thermostat. DeskHub talks to Home Assistant over its WebSocket API, so changes show at once.

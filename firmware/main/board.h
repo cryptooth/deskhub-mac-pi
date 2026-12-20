@@ -30,5 +30,10 @@ void board_set_brightness(int pct);
 // The Display page saves a new one to NVS ("rotate") and restarts.
 bool board_can_rotate(void);
 int board_rotation(void);
+// Sound tuning for an AirPlay speaker on the board (the Pi with a DAC hat and
+// Shairport Sync). board_has_sound() is false where there is none. Bass and treble
+// in dB (-12..12); small_speakers cuts the deep bass that small drivers can't play.
+bool board_has_sound(void);
+void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speakers);
 // Returns true while a finger is down; x/y get the first touch point.
 bool board_touch_read(uint16_t *x, uint16_t *y);

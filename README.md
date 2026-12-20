@@ -83,6 +83,11 @@ icon → **Settings…**: kind *Raspberry Pi*, address `deskhub.local`, the toke
 macOS asks once for **Calendars** and **Keychain** access (GitHub token, printer access codes);
 key-combo shortcuts need **Accessibility**. Claude Code alerts: settings page → AI → *Install hooks*.
 
+**3. Optional: an AirPlay speaker.** With a DAC hat (tried with an IQaudIO Pi-DAC+) and an
+amplifier, `sudo ~/deskhub/hub/scripts/setup-sound.sh` makes the Pi an AirPlay speaker called
+*DeskHub*. The Display page then gets a speaker button for bass, treble, loudness and a
+small-speaker filter, which change while music plays.
+
 More detail, in Turkish: [PI_VE_MAC.md](PI_VE_MAC.md).
 
 ## Build from source

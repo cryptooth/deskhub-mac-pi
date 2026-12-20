@@ -34,7 +34,7 @@
 #define IR_LEN 4096
 #define BASS_HZ 250.0
 #define TREBLE_HZ 2500.0
-#define HIGHPASS_HZ 90.0
+#define HIGHPASS_HZ 120.0   // 90 Hz was too much for a small amplifier board on 5 V
 
 #ifdef __linux__
 static const char *TAG = "sound";

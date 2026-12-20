@@ -14,12 +14,13 @@ token = "change-me"
 # folder is, so Wi-Fi, city and units can be changed and the firmware built.
 # A checkout finds its own firmware folder.
 # [firmware]
-# path = "C:/Code/deskhub/firmware"
+# path = "~/Code/deskhub/firmware"
 
 [calendar]
 # How many days ahead to show.
 days = 7
-# Easiest: run `uv run deskhub-calendars` to add Google or Apple calendars interactively.
+# Easiest: DeskHub menu > Widgets and pages… > Calendar adds links and iCloud calendars.
+# Every calendar in the Calendar app shows too (DeskHub asks for access once).
 #
 # ICS feeds. Google Calendar: Settings > your calendar > "Secret address in iCal format".
 # Outlook.com: Settings > Calendar > Shared calendars > Publish a calendar > ICS link.
@@ -36,8 +37,8 @@ days = 7
 #
 # Apple iCloud over CalDAV (works with private calendars). Needs an app-specific
 # password from account.apple.com > Sign-In and Security > App-Specific Passwords.
-# Store it with `uv run deskhub-calendars` (add-apple); it lives in the OS credential
-# store (service "deskhub-caldav", keyed by username), never in this file.
+# Add it on the settings page (Calendar > iCloud); it lives in the login keychain
+# (service "deskhub-caldav", keyed by username), never in this file.
 # `calendars` filters by display name; leave it out for all calendars.
 # [[calendar.feeds]]
 # type = "caldav"
@@ -55,9 +56,9 @@ header = true
 # and y (0-2 down), w cells wide and h tall. Sizes each widget comes in:
 #   weather, internet, ai, stats: 1-5 wide x 1    clock: 2-5 wide x 1-2
 #   media, printer, game: 2-5 wide x 1            events: 2-5 wide x 1-3
-#   github: 2-5 wide x 1-2 (needs a token: `uv run deskhub-setup github`)
+#   github: 2-5 wide x 1-2 (needs a token: settings page > Services)
 # Overlapping or off-grid widgets are left out, as are widgets for hidden pages.
-# `uv run deskhub-setup` (Home screen step) or `uv run deskhub-config` can place them for you.
+# The settings page (DeskHub menu > Widgets and pages…) can place them for you.
 grid = [
   { widget = "ai",      x = 0, y = 0, w = 3, h = 1 },
   { widget = "events",  x = 0, y = 1, w = 3, h = 2 },
@@ -67,14 +68,13 @@ grid = [
 ]
 
 # The GitHub contribution chart (the "github" Home widget and page). The token lives in
-# the Windows credential store; add it with `uv run deskhub-setup github`.
+# the login keychain; add it on the settings page (Services > GitHub).
 # [github]
 # colors = "green"   # or "accent" for shades of the board's amber
 
 # Plex and Jellyfin: the Media page shows what plays on the server (the TV, a
-# phone...) whenever nothing plays on this PC. Add servers with
-# `uv run deskhub-setup media`; tokens and API keys go in the Windows credential
-# store. `users` limits it to some accounts (default: everyone's streams).
+# phone...) whenever nothing plays on this Mac. Not in the Mac app yet: the
+# Python companion handled it; tokens and API keys would go in the login keychain. `users` limits it to some accounts (default: everyone's streams).
 # [media]
 # users = ["alex"]
 # [[media.servers]]
@@ -98,8 +98,8 @@ enabled = true
 # (uncomment and edit). The companion watches for the process, counts the session,
 # remembers when you last played, and the board can start it with `launch`.
 #   name    - shown on the board
-#   process - the program's file name, or a list of them (Task Manager > Details)
-#   match   - optional: text its command line must contain (for javaw.exe and the like)
+#   process - the program's name, or a list of them (Activity Monitor > Process Name)
+#   match   - optional: text its command line must contain (for java and the like)
 #   title   - optional: text a window title must contain; with title, process is optional
 #             and only limits which programs' windows count
 #   image   - optional: a picture file or https URL, cropped to fit (else a placeholder)
@@ -107,20 +107,20 @@ enabled = true
 #
 # [[games]]
 # name = "Minecraft"
-# process = "javaw.exe"
+# process = "java"
 # match = "minecraft"
-# image = "C:/Users/you/Pictures/minecraft.png"
-# launch = "C:/XboxGames/Minecraft Launcher/Content/Minecraft.exe"
+# image = "~/Pictures/minecraft.png"
+# launch = "/Applications/Minecraft.app"
 #
 # [[games]]
 # name = "GT: New Horizons"
 # title = "GT: New Horizons"
-# process = ["java.exe", "javaw.exe"]
+# process = "java"
 #
 # [[games]]
-# name = "Minecraft Bedrock"
-# process = "Minecraft.Windows.exe"
-# launch = "minecraft://"
+# name = "Factorio"
+# process = "factorio"
+# launch = "steam://rungameid/427520"
 
 [internet]
 # Connection stats for the Internet view: latency (a TCP connect to 1.1.1.1:443),
@@ -139,12 +139,12 @@ agent = "auto"
 
 [claude]
 # Fetch your current 5-hour and weekly limits from Anthropic every minute, using
-# the sign-in Claude Code saved on this PC. Uses no tokens or API credits. The
+# the sign-in Claude Code saved on this Mac. Uses no tokens or API credits. The
 # endpoint is undocumented and may change; set false to rely on the status line
 # only. See README > Claude Code usage.
 live_limits = true
 # Full-screen alert on the board when a Claude Code session needs a permission or is
-# waiting for your reply. Needs the hooks: `uv run python install_claude.py hooks`.
+# waiting for your reply. Needs the hooks: settings page > AI > Install hooks.
 alerts = true
 # A session that finished its turn alerts once it has waited this many seconds.
 idle_alert_seconds = 30
@@ -163,13 +163,14 @@ home = ""
 # Shortcut buttons, in order. Up to 16. Pick 2/4/6/8/12/16 for an even grid.
 #
 # action:
-#   keys   - press a key combination, e.g. "ctrl+shift+m", "win+shift+s", "f13"
-#   run    - run a program or command, e.g. "notepad.exe", "code C:\\Code\\project"
+#   keys   - press a key combination, e.g. "cmd+shift+4", "cmd+ctrl+q", "f13"
+#            (cmd, ctrl, alt/option, shift; DeskHub needs Accessibility in System Settings)
+#   run    - run a shell command, e.g. "open -a Terminal", "code ~/Code/project"
 #   open   - open a file, folder or URL with its default app
 #   media  - "toggle", "next", "prev"
 #   volume - "up", "down", "mute"
-#   lock   - lock the PC
-#   mic    - mute or unmute the default microphone in Windows
+#   lock   - lock the Mac
+#   mic    - mute or unmute the default microphone
 #
 # state (optional): light the button up on the board while it is on: "auto" (default),
 #   "none", "mic_mute" or "speaker_mute". With "auto", the volume "mute" button shows
@@ -214,14 +215,14 @@ label = "Screenshot"
 icon = "screenshot_monitor"
 color = "#2f6f5e"
 action = "keys"
-target = "win+shift+s"
+target = "cmd+shift+4"
 
 [[shortcuts]]
 label = "Terminal"
 icon = "terminal"
 color = "#2b2f3a"
 action = "run"
-target = "wt.exe"
+target = "open -a Terminal"
 
 [[shortcuts]]
 label = "Downloads"
@@ -231,7 +232,7 @@ action = "open"
 target = "~/Downloads"
 
 [[shortcuts]]
-label = "Lock PC"
+label = "Lock Mac"
 icon = "lock"
 color = "#5b3fa0"
 action = "lock"
@@ -247,55 +248,24 @@ action = "lock"
 enabled = ["home", "stats", "ai", "calendar", "weather", "media", "printer", "timer", "games", "internet", "shortcuts"]
 
 [display]
-# What the board does while the PC's display is asleep: "screen_off" (screen dark,
+# What the board does while the Mac's display is asleep: "screen_off" (screen dark,
 # the default), "clock" (a dim clock screensaver) or "none" (stay as it is). A touch
 # brings the board back for a minute.
 pc_sleep = "screen_off"
 # Turn the screen off after this many idle minutes when nobody touches it (0 = never).
 screen_off_minutes = 0
-# Night mode: dark every day between these times, with or without the PC (the
+# Night mode: dark every day between these times, with or without the Mac (the
 # board keeps the schedule itself). Leave empty for no night mode.
 # night = "23:00-07:00"
 # What the board shows at night: "screen_off" (screen dark) or "clock".
 # night_style = "screen_off"
 
-# 3D printers, up to 4 in any mix. Easiest: run `uv run deskhub-printers` and pick the
-# brand. Passwords, API keys, access codes and tokens live in the OS credential store
-# (service "deskhub-bambu" for Bambu, "deskhub-printers" for the rest), never in this file.
-# The README lists the models each `type` covers.
+# 3D printers, up to 4: Bambu Lab printers over your home network (LAN Only Mode or
+# Developer Mode on the printer). Add them on the settings page (Printers); the access
+# code lives in the login keychain (service "deskhub-bambu"), never in this file.
 #
-# Bambu Lab over your home network (needs LAN Only Mode or Developer Mode on the printer):
 # [[printers]]
 # name = "P1S"
 # type = "bambu_lan"
 # serial = "01P00A000000000"
 # host = "192.168.1.60"
-#
-# Bambu Lab through your Bambu account (region "us", or "cn" for China accounts):
-# [[printers]]
-# name = "A1 mini"
-# type = "bambu_cloud"
-# serial = "030000000000000"
-# account = "you@example.com"
-# region = "us"
-#
-# Klipper printers through Moonraker (Voron, Sovol SV08, Qidi, Creality K1/K2 with
-# Moonraker...). An API key, if your setup needs one, goes in the credential store
-# (service "deskhub-printers"); most don't need one.
-# [[printers]]
-# name = "Voron"
-# type = "moonraker"
-# host = "192.168.1.70"
-# port = 7125
-# model = "Voron 2.4"
-#
-# Other types (same host / port / model keys; port defaults shown):
-#   type = "prusalink"      port 80, plus user = "maker"; password in the credential store
-#   type = "octoprint"      port 80; API key in the credential store
-#   type = "flashforge"     port 8898, plus serial = "SN..."; check code in the credential store
-#                           (no serial: older printers over the G-code port 8899)
-#   type = "elegoo"         Centauri Carbon, port 3030, nothing else
-#   type = "snapmaker"      Snapmaker 2.0, port 8080; token in the credential store
-#   type = "snapmaker_sacp" J1, J1s, Artisan, port 8888; token in the credential store
-#   type = "anycubic"       LAN Mode, port 18910, nothing else
-#   type = "creality"       K1, K2, Hi, Ender-3 V3 on stock firmware, port 9999, nothing else

@@ -382,8 +382,21 @@ enum Keys {
         "/": kVK_ANSI_Slash, "\\": kVK_ANSI_Backslash, "`": kVK_ANSI_Grave,
     ]
 
+    struct NotTrusted: Error, CustomStringConvertible {
+        var description: String {
+            "DeskHub needs Accessibility to press keys: System Settings > Privacy & Security > Accessibility, turn DeskHub on " +
+            "(after an update, remove the old DeskHub entry and add /Applications/DeskHub.app again)"
+        }
+    }
+
     /// Press a combination like "cmd+shift+4" (needs Accessibility for DeskHub).
     static func press(_ combo: String) throws {
+        // Without Accessibility, macOS drops the keys without a word; say so, and let
+        // macOS offer to open the setting (it asks once per launch).
+        if !AXIsProcessTrusted() {
+            _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+            throw NotTrusted()
+        }
         var flags: CGEventFlags = []
         var mods: [CGKeyCode] = []
         var key: CGKeyCode?

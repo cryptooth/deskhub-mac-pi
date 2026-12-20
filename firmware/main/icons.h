@@ -81,4 +81,5 @@ static const hub_icon_t HUB_ICONS[] = {
 #define ICON_POWER_SETTINGS    "\xEE\xA2\xAC" /* e8ac */
 #define ICON_ADD               "\xEE\x85\x85" /* e145 */
 #define ICON_REMOVE            "\xEE\x85\x9B" /* e15b */
+#define ICON_SCREEN_ROTATION   "\xEE\x87\x81" /* e1c1 */
 #define ICON_REFRESH          "\xEE\x97\x95" /* e5d5 */

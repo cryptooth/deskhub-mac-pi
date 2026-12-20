@@ -18,6 +18,7 @@
 #include "hub_server.h"
 #include "net.h"
 #include "nvs_flash.h"
+#include "nvs.h"
 #include "ota.h"
 #include "ui.h"
 #include "weather.h"
@@ -129,6 +130,13 @@ int main(int argc, char **argv)
     signal(SIGTERM, on_signal);
 
     ESP_ERROR_CHECK(nvs_flash_init());
+    // The Display page's rotation (0 or 180), kept in NVS, wins over hub.conf.
+    nvs_handle_t nh;
+    if (nvs_open("hub", NVS_READONLY, &nh) == ESP_OK) {
+        uint16_t rot;
+        if (nvs_get_u16(nh, "rotate", &rot) == ESP_OK && rot % 90 == 0 && rot < 360) cfg->rotate = rot;
+        nvs_close(nh);
+    }
     board_set_backend(b);
     if (board_init() != ESP_OK) return 1;
     net_start();

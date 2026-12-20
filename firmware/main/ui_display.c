@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "display.h"
+#include "esp_system.h"
 #include "icons.h"
 #include "nvs.h"
 #include "ui_internal.h"
@@ -136,6 +137,20 @@ static void preset_cb(lv_event_t *e)
     save();
 }
 
+static void rotate_cb(lv_event_t *e)
+{
+    (void)e;
+    // Normal <-> upside down; the screen is set up again from scratch.
+    uint16_t rot = board_rotation() == 180 ? 0 : 180;
+    nvs_handle_t h;
+    if (nvs_open("hub", NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_u16(h, "rotate", rot);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    esp_restart();
+}
+
 static void off_cb(lv_event_t *e)
 {
     (void)e;
@@ -223,8 +238,15 @@ void display_page_create(lv_obj_t *page)
     lv_obj_set_pos(s_status, 150, -2);
     lv_obj_t *off = ui_round_button(card, 44, COL_CARD_HI, g_icon_24, ICON_POWER_SETTINGS, off_cb, NULL);
     lv_obj_align(off, LV_ALIGN_TOP_RIGHT, 0, -8);
+    int vx = -60;
+    if (board_can_rotate()) {
+        // Turn the picture (and touch) upside down, for a screen mounted the other way up.
+        lv_obj_t *rot = ui_round_button(card, 44, COL_CARD_HI, g_icon_24, ICON_SCREEN_ROTATION, rotate_cb, NULL);
+        lv_obj_align(rot, LV_ALIGN_TOP_RIGHT, -56, -8);
+        vx = -116;
+    }
     s_value = ui_label(card, g_font_32, COL_TEXT, "");
-    lv_obj_align(s_value, LV_ALIGN_TOP_RIGHT, -60, -6);
+    lv_obj_align(s_value, LV_ALIGN_TOP_RIGHT, vx, -6);
 
     int row_y = 62;
     lv_obj_t *lo = ui_label(card, g_icon_32, COL_MUTED, ICON_BRIGHTNESS_LOW);

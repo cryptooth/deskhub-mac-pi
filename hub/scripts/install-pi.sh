@@ -68,7 +68,9 @@ if [[ $UPDATE -eq 0 ]]; then
   CMDLINE=/boot/firmware/cmdline.txt
   [[ -f $CMDLINE ]] || CMDLINE=/boot/cmdline.txt
   if [[ -f $CMDLINE ]]; then
-    for opt in vt.global_cursor_default=0 consoleblank=0 logo.nologo; do
+    # Boot messages to tty3 (not shown) and only errors, so no text is left on the display.
+    sed -i '1 s/\bconsole=tty1\b/console=tty3/' "$CMDLINE"
+    for opt in vt.global_cursor_default=0 consoleblank=0 logo.nologo quiet loglevel=3; do
       grep -qw "$opt" "$CMDLINE" || sed -i "1 s/\$/ $opt/" "$CMDLINE"
     done
   fi

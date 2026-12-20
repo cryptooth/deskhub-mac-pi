@@ -51,6 +51,11 @@ static void restore_tty(void)
 // Keep the text console (and its cursor) from drawing over the hub.
 static void claim_tty(void)
 {
+    // The service runs with tty1 as its standard input (TTYPath=), opened by systemd.
+    if (isatty(0) && ioctl(0, KDSETMODE, KD_GRAPHICS) == 0) {
+        s_tty = fcntl(0, F_DUPFD_CLOEXEC, 3);
+        if (s_tty >= 0) atexit(restore_tty);
+    }
     const char *ttys[] = {"/dev/tty0", "/dev/tty1", "/dev/tty"};
     for (int i = 0; i < 3 && s_tty < 0; i++) {
         int fd = open(ttys[i], O_RDWR | O_CLOEXEC);

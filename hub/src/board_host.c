@@ -99,6 +99,16 @@ void board_backlight(bool on)
     if (s_backend && s_backend->backlight) s_backend->backlight(on);
 }
 
+bool board_can_rotate(void)
+{
+    return true;
+}
+
+int board_rotation(void)
+{
+    return hub_cfg()->rotate;
+}
+
 bool board_has_brightness(void)
 {
 #ifdef __linux__

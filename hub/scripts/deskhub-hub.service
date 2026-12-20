@@ -9,6 +9,14 @@ User=deskhub
 Group=deskhub
 SupplementaryGroups=video input render tty
 ExecStart=/usr/local/bin/deskhub-hub --config /etc/deskhub/hub.conf
+# tty1 as standard input, so the hub can put the console in graphics mode and the
+# kernel's text (boot messages, cursor) stops drawing over the screen.
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
 # Port 80 (the companion's default) and the console's graphics mode, without root.
 AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_SYS_TTY_CONFIG
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_SYS_TTY_CONFIG

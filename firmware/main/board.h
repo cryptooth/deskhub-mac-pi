@@ -26,5 +26,9 @@ void board_backlight(bool on);
 // Backlight level, 5-100 %. board_has_brightness() is false where the panel only turns on and off.
 bool board_has_brightness(void);
 void board_set_brightness(int pct);
+// Screen rotation in degrees. board_can_rotate() is false where the panel is fixed.
+// The Display page saves a new one to NVS ("rotate") and restarts.
+bool board_can_rotate(void);
+int board_rotation(void);
 // Returns true while a finger is down; x/y get the first touch point.
 bool board_touch_read(uint16_t *x, uint16_t *y);

@@ -194,3 +194,13 @@ void board_set_brightness(int pct)
 {
     (void)pct;
 }
+
+bool board_can_rotate(void)
+{
+    return false;
+}
+
+int board_rotation(void)
+{
+    return 0;
+}

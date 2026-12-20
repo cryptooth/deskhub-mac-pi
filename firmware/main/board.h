@@ -35,5 +35,13 @@ int board_rotation(void);
 // in dB (-12..12); small_speakers cuts the deep bass that small drivers can't play.
 bool board_has_sound(void);
 void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speakers);
+// A short chime on that speaker, mixed over any music (0-100 %).
+enum { BOARD_CHIME_ASK, BOARD_CHIME_DONE, BOARD_CHIME_TIMER, BOARD_CHIME_PRINT_DONE, BOARD_CHIME_PRINT_FAIL,
+       BOARD_CHIME_CALENDAR };
+void board_sound_chime(int chime, int volume_pct);
+// What the AirPlay speaker plays, shown as now playing (ui_set_airplay); the media
+// buttons then go to the sender: "toggle", "next" or "prev".
+void board_airplay_start(void);
+void board_airplay_command(const char *cmd);
 // Returns true while a finger is down; x/y get the first touch point.
 bool board_touch_read(uint16_t *x, uint16_t *y);

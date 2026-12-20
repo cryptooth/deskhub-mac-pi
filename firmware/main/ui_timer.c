@@ -69,6 +69,7 @@ static void show_done(void)
     lv_obj_remove_flag(s_done, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s_done);
     display_wake();
+    sound_on_timer_done();
 }
 
 static void tick_cb(lv_timer_t *t)

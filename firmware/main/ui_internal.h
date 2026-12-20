@@ -88,6 +88,12 @@ void ui_show_page(int page);
 // The sound panel (Display page, only where board_has_sound()).
 void sound_init(void);
 void sound_panel_open(void);
+// Alert chimes (they check the panel's settings and quiet hours themselves).
+void sound_on_alert(const char *kind);
+void sound_on_timer_done(void);
+void sound_on_printers(const hub_printer_t *p, int n);
+// True while night dimming is on (Display page): alert sounds stay quiet.
+bool display_quiet_now(void);
 
 enum { PAGE_HOME, PAGE_STATS, PAGE_CLAUDE, PAGE_CALENDAR, PAGE_WEATHER, PAGE_MEDIA, PAGE_PRINTER, PAGE_SHORTCUTS, PAGE_TIMER, PAGE_GAMES, PAGE_NETWORK,
        PAGE_GITHUB, PAGE_DISPLAY, PAGE_HA, PAGE_COUNT };

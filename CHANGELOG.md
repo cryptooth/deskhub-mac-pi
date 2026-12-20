@@ -11,6 +11,8 @@ Group bullets under Added, Changed, Fixed or Removed, written for people using t
 ## Unreleased
 
 - Raspberry Pi: optional **AirPlay speaker** with a DAC hat (`hub/scripts/setup-sound.sh`, Shairport Sync). A speaker button on the Display page opens a sound panel: bass, treble, loudness and a filter for small speakers, heard at once while music plays (no restart) and kept across reboots. Pi firmware only; the Mac app is unchanged.
+- Raspberry Pi with the AirPlay speaker: **alert chimes** when Claude Code needs you, a timer ends, a 3D print finishes or fails, and 5 minutes before a calendar event, mixed over any music; volume and each kind in the sound panel, quiet during night dimming.
+- Raspberry Pi with the AirPlay speaker: **AirPlay now playing**: title, artist, cover and progress of what a phone or Mac plays to it, on the Media page and Home; the buttons control the sender.
 
 ## DeskHub for Mac 1.3 (2026-12-20)
 

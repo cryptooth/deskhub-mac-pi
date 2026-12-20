@@ -13,6 +13,7 @@
 #include "board.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -314,6 +315,148 @@ void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speak
     pthread_mutex_unlock(&s_lock);
 }
 
+// ---- alert sounds --------------------------------------------------------------
+// Short chimes made here (no sound files to ship): bell-like tones, a few partials
+// each with its own decay. They are written once per volume and played with aplay
+// through the "deskhub" ALSA device, a dmix that Shairport Sync also plays into, so
+// a chime can sound over music.
+
+typedef struct {
+    float start, freq;   // s, Hz
+} note_t;
+
+typedef struct {
+    const char *name;
+    const note_t *notes;
+    int n;
+    float decay;         // s, of the fundamental
+    float bell;          // 0: soft partials (2x, 3x); 1: inharmonic bell partials
+} chime_t;
+
+static const note_t N_ASK[] = {{0, 1046.5f}, {0.16f, 1568.0f}};
+static const note_t N_DONE[] = {{0, 1318.5f}, {0.18f, 1046.5f}};
+static const note_t N_TIMER[] = {{0, 880.0f}, {0.55f, 880.0f}, {1.1f, 880.0f}};
+static const note_t N_PRINT[] = {{0, 523.3f}, {0.12f, 659.3f}, {0.24f, 784.0f}, {0.36f, 1046.5f}};
+static const note_t N_FAIL[] = {{0, 392.0f}, {0.28f, 311.1f}};
+static const note_t N_CAL[] = {{0, 784.0f}, {0.2f, 987.8f}, {0.4f, 1174.7f}};
+static const chime_t CHIMES[] = {
+    [BOARD_CHIME_ASK] = {"ask", N_ASK, 2, 0.35f, 0},
+    [BOARD_CHIME_DONE] = {"done", N_DONE, 2, 0.4f, 0},
+    [BOARD_CHIME_TIMER] = {"timer", N_TIMER, 3, 0.9f, 1},
+    [BOARD_CHIME_PRINT_DONE] = {"print", N_PRINT, 4, 0.5f, 0},
+    [BOARD_CHIME_PRINT_FAIL] = {"fail", N_FAIL, 2, 0.45f, 0},
+    [BOARD_CHIME_CALENDAR] = {"calendar", N_CAL, 3, 0.6f, 0},
+};
+#define N_CHIMES ((int)(sizeof(CHIMES) / sizeof(CHIMES[0])))
+
+static bool write_chime(const char *path, const chime_t *c, int volume)
+{
+    float last = 0;
+    for (int i = 0; i < c->n; i++)
+        if (c->notes[i].start > last) last = c->notes[i].start;
+    int frames = (int)((last + c->decay * 5) * FS);
+    int16_t *pcm = calloc((size_t)frames * 2, sizeof(int16_t));
+    float *mix = calloc((size_t)frames, sizeof(float));
+    if (!pcm || !mix) {
+        free(pcm);
+        free(mix);
+        return false;
+    }
+    static const float soft_r[] = {1, 2, 3}, soft_a[] = {1, 0.35f, 0.12f};
+    static const float bell_r[] = {1, 2.76f, 5.4f}, bell_a[] = {1, 0.5f, 0.25f};
+    const float *ratio = c->bell ? bell_r : soft_r, *amp = c->bell ? bell_a : soft_a;
+    for (int i = 0; i < c->n; i++) {
+        int s0 = (int)(c->notes[i].start * FS);
+        for (int k = 0; k < 3; k++) {
+            double f = c->notes[i].freq * ratio[k];
+            if (f > FS / 2.2) continue;
+            double tau = c->decay / (1 + k * 0.8);   // higher partials die sooner
+            for (int t = 0; s0 + t < frames; t++) {
+                double sec = (double)t / FS;
+                double env = exp(-sec / tau) * (t < 220 ? t / 220.0 : 1);   // 5 ms attack, no click
+                mix[s0 + t] += (float)(amp[k] * env * sin(2 * M_PI * f * sec));
+            }
+        }
+    }
+    float peak = 0;
+    for (int t = 0; t < frames; t++)
+        if (fabsf(mix[t]) > peak) peak = fabsf(mix[t]);
+    float g = peak > 0 ? 0.6f * volume / 100.0f / peak : 0;
+    for (int t = 0; t < frames; t++) {
+        int16_t v = (int16_t)lrintf(mix[t] * g * 32767);
+        if (frames - t < 441) v = (int16_t)(v * (frames - t) / 441);   // fade the tail out
+        pcm[2 * t] = pcm[2 * t + 1] = v;
+    }
+    free(mix);
+
+    char tmp[600];
+    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    FILE *f = fopen(tmp, "wb");
+    bool ok = f != NULL;
+    if (f) {
+        uint32_t data = (uint32_t)frames * 4;
+        fwrite("RIFF", 1, 4, f);
+        put32(f, 36 + data);
+        fwrite("WAVEfmt ", 1, 8, f);
+        put32(f, 16);
+        put16(f, 1);
+        put16(f, 2);
+        put32(f, FS);
+        put32(f, FS * 4);
+        put16(f, 4);
+        put16(f, 16);
+        fwrite("data", 1, 4, f);
+        put32(f, data);
+        fwrite(pcm, 4, (size_t)frames, f);   // little-endian host
+        ok = fclose(f) == 0 && rename(tmp, path) == 0;
+    }
+    free(pcm);
+    return ok;
+}
+
+static pthread_mutex_t s_chime_lock = PTHREAD_MUTEX_INITIALIZER;
+static bool s_chime_busy;
+static char s_chime_path[512];
+
+static void *chime_thread(void *arg)
+{
+    (void)arg;
+    char *argv[] = {"/usr/bin/aplay", "-q", "-D", "deskhub", s_chime_path, NULL};
+    if (run(argv, NULL, 0) != 0) {
+        char *fallback[] = {"/usr/bin/aplay", "-q", s_chime_path, NULL};   // no dmix set up
+        if (run(fallback, NULL, 0) != 0) ESP_LOGW(TAG, "can't play %s", s_chime_path);
+    }
+    pthread_mutex_lock(&s_chime_lock);
+    s_chime_busy = false;
+    pthread_mutex_unlock(&s_chime_lock);
+    return NULL;
+}
+
+void board_sound_chime(int chime, int volume_pct)
+{
+    if (chime < 0 || chime >= N_CHIMES || volume_pct <= 0 || !board_has_sound()) return;
+    if (volume_pct > 100) volume_pct = 100;
+    pthread_mutex_lock(&s_chime_lock);
+    if (s_chime_busy) {   // one at a time
+        pthread_mutex_unlock(&s_chime_lock);
+        return;
+    }
+    char dir[400];
+    snprintf(dir, sizeof(dir), "%s/sound", hub_cfg()->state_dir);
+    mkdir(dir, 0755);
+    snprintf(s_chime_path, sizeof(s_chime_path), "%s/chime-%s-%d.wav", dir, CHIMES[chime].name, volume_pct);
+    if (access(s_chime_path, R_OK) != 0 && !write_chime(s_chime_path, &CHIMES[chime], volume_pct)) {
+        pthread_mutex_unlock(&s_chime_lock);
+        ESP_LOGW(TAG, "can't write %s", s_chime_path);
+        return;
+    }
+    pthread_t t;
+    s_chime_busy = pthread_create(&t, NULL, chime_thread, NULL) == 0;
+    if (s_chime_busy) pthread_detach(t);
+    pthread_mutex_unlock(&s_chime_lock);
+    ESP_LOGI(TAG, "chime %s at %d%%", CHIMES[chime].name, volume_pct);
+}
+
 #else   // macOS: no sound hat
 
 bool board_has_sound(void)
@@ -327,5 +470,11 @@ void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speak
     (void)treble_db;
     (void)loudness;
     (void)small_speakers;
+}
+
+void board_sound_chime(int chime, int volume_pct)
+{
+    (void)chime;
+    (void)volume_pct;
 }
 #endif

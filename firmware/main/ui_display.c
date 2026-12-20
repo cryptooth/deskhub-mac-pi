@@ -71,6 +71,11 @@ static bool night_now(void)
                                        : (m >= s_night_start || m < s_night_end);
 }
 
+bool display_quiet_now(void)
+{
+    return night_now();
+}
+
 // ---- showing and applying -----------------------------------------------------
 
 static void fmt_min(char *buf, size_t n, int m)

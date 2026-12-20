@@ -62,6 +62,11 @@ static uint8_t *s_srv_art_buf;
 bool g_pc_online;
 
 static uint8_t *s_art_buf;
+static hub_media_t s_pc_media, s_air_media;
+static bool s_air_present, s_air_shown;
+static uint8_t *s_air_art_buf;
+static uint32_t s_pc_art_id, s_air_art_id;
+static uint16_t s_pc_art_w, s_pc_art_h, s_air_art_w, s_air_art_h;
 static lv_obj_t *s_pages[PAGE_COUNT];
 static lv_obj_t *s_nav[PAGE_COUNT];
 static lv_obj_t *s_wifi_icon, *s_pc_icon;
@@ -456,6 +461,10 @@ void ui_send_server(const char *cmd, int value)
 
 void ui_send_media(const char *cmd, int value)
 {
+    if (s_air_shown) {   // the AirPlay sender, not the computer
+        board_airplay_command(cmd);
+        return;
+    }
     char buf[96];
     snprintf(buf, sizeof(buf), "{\"type\":\"media\",\"cmd\":\"%s\",\"value\":%d}", cmd, value);
     hub_server_send(buf);
@@ -666,6 +675,7 @@ void ui_set_home(const char *spec)
 
 void ui_set_printers(const hub_printer_t *p, int n)
 {
+    sound_on_printers(p, n);
     memcpy(g_printers, p, sizeof(hub_printer_t) * n);
     g_printer_count = n;
     printer_refresh();
@@ -929,29 +939,82 @@ void ui_set_stats(const hub_stats_t *s)
     net_refresh_live();
 }
 
-void ui_set_media(const hub_media_t *m)
-{
-    bool art_changed = m->art_id != g_media.art_id || m->active != g_media.active;
-    g_media = *m;
-    media_refresh();
-    home_refresh_media();
-    if (art_changed) media_refresh_art();
-}
+// Now playing comes from the computer (ui_set_media) or, on a Pi that is an AirPlay
+// speaker, from the phone or Mac playing to it (ui_set_airplay). AirPlay is shown
+// while it plays, or while paused if the computer isn't playing anything; each keeps
+// its own cover, so switching back needs nothing resent.
 
-void ui_set_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565)
+static void point_art(bool air)
 {
-    if (!s_art_buf) return;
-    memcpy(s_art_buf, rgb565, (size_t)w * h * 2);
+    uint8_t *buf = air ? s_air_art_buf : s_art_buf;
+    uint32_t id = air ? s_air_art_id : s_pc_art_id;
+    uint16_t w = air ? s_air_art_w : s_pc_art_w, h = air ? s_air_art_h : s_pc_art_h;
     lv_image_cache_drop(&g_art);
     memset(&g_art, 0, sizeof(g_art));
+    g_art_id = 0;
+    if (!buf || !id) return;
     g_art.header.magic = LV_IMAGE_HEADER_MAGIC;
     g_art.header.cf = LV_COLOR_FORMAT_RGB565;
     g_art.header.w = w;
     g_art.header.h = h;
     g_art.header.stride = w * 2;
     g_art.data_size = (uint32_t)w * h * 2;
-    g_art.data = s_art_buf;
+    g_art.data = buf;
     g_art_id = id;
+}
+
+static void media_choose(void)
+{
+    bool air = s_air_present && (s_air_media.playing || !s_pc_media.playing);
+    const hub_media_t *m = air ? &s_air_media : &s_pc_media;
+    bool art_changed = air != s_air_shown || m->art_id != g_media.art_id || m->active != g_media.active;
+    if (air != s_air_shown) {
+        s_air_shown = air;
+        point_art(air);
+    }
+    g_media = *m;
+    media_refresh();
+    home_refresh_media();
+    if (art_changed) media_refresh_art();
+}
+
+void ui_set_media(const hub_media_t *m)
+{
+    s_pc_media = *m;
+    media_choose();
+}
+
+void ui_set_airplay(const hub_media_t *m)
+{
+    s_air_present = m != NULL;
+    if (m) s_air_media = *m;
+    media_choose();
+}
+
+void ui_set_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565)
+{
+    if (!s_art_buf) return;
+    memcpy(s_art_buf, rgb565, (size_t)w * h * 2);
+    s_pc_art_id = id;
+    s_pc_art_w = w;
+    s_pc_art_h = h;
+    if (s_air_shown) return;
+    point_art(false);
+    media_refresh_art();
+}
+
+void ui_set_airplay_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565)
+{
+    if (w > 320 || h > 320) return;
+    if (!s_air_art_buf) s_air_art_buf = heap_caps_malloc(320 * 320 * 2, MALLOC_CAP_SPIRAM);
+    if (!s_air_art_buf) return;
+    if (s_air_shown) lv_image_cache_drop(&g_art);
+    memcpy(s_air_art_buf, rgb565, (size_t)w * h * 2);
+    s_air_art_id = id;
+    s_air_art_w = w;
+    s_air_art_h = h;
+    if (!s_air_shown) return;
+    point_art(true);
     media_refresh_art();
 }
 

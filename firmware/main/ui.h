@@ -10,6 +10,9 @@ void ui_init(void);
 void ui_set_stats(const hub_stats_t *s);
 void ui_set_media(const hub_media_t *m);
 void ui_set_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565);
+// Now playing on the board's AirPlay speaker (NULL: no AirPlay session), and its cover.
+void ui_set_airplay(const hub_media_t *m);
+void ui_set_airplay_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565);
 // Plex / Jellyfin section of the Media page, and its poster (separate from the PC's cover).
 void ui_set_server(const hub_server_t *s);
 void ui_set_server_art(uint32_t id, uint16_t w, uint16_t h, const uint8_t *rgb565);

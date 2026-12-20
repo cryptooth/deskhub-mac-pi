@@ -217,3 +217,18 @@ void board_sound_set(int bass_db, int treble_db, bool loudness, bool small_speak
     (void)loudness;
     (void)small_speakers;
 }
+
+void board_sound_chime(int chime, int volume_pct)
+{
+    (void)chime;
+    (void)volume_pct;
+}
+
+void board_airplay_start(void)
+{
+}
+
+void board_airplay_command(const char *cmd)
+{
+    (void)cmd;
+}

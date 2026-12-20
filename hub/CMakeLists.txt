@@ -85,6 +85,7 @@ add_executable(deskhub-hub
   src/http_client_curl.c
   src/board_host.c
   src/sound_host.c
+  src/airplay_host.c
   src/net_host.c
   src/ota_host.c
   src/backend_fbdev.c

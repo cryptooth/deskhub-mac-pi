@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 User=deskhub
 Group=deskhub
-SupplementaryGroups=video input render tty
+SupplementaryGroups=video input render tty audio
 ExecStart=/usr/local/bin/deskhub-hub --config /etc/deskhub/hub.conf
 # tty1 as standard input, so the hub can put the console in graphics mode and the
 # kernel's text (boot messages, cursor) stops drawing over the screen.

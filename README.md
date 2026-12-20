@@ -86,7 +86,9 @@ key-combo shortcuts need **Accessibility**. Claude Code alerts: settings page â†
 **3. Optional: an AirPlay speaker.** With a DAC hat (tried with an IQaudIO Pi-DAC+) and an
 amplifier, `sudo ~/deskhub/hub/scripts/setup-sound.sh` makes the Pi an AirPlay speaker called
 *DeskHub*. The Display page then gets a speaker button for bass, treble, loudness and a
-small-speaker filter, which change while music plays.
+small-speaker filter (heard while music plays) and alert chimes (Claude Code, timer, 3D print,
+calendar). Whatever plays over AirPlay shows on the Media page with its cover, and its buttons
+control the phone or Mac that is playing.
 
 More detail, in Turkish: [PI_VE_MAC.md](PI_VE_MAC.md).
 

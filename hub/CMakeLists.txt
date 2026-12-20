@@ -70,6 +70,7 @@ add_executable(deskhub-hub
   ${FW_MAIN}/ui_net.c
   ${FW_MAIN}/ui_github.c
   ${FW_MAIN}/ui_display.c
+  ${FW_MAIN}/ui_ha.c
   ${FW_MAIN}/ui_saver.c
   ${FW_MAIN}/ui_update.c
   ${FW_MAIN}/logos.c

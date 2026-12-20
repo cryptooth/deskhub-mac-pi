@@ -515,5 +515,166 @@ function renderServices() {
   ];
 }
 
+// ---- Home Assistant ----------------------------------------------------------------
+
+// Typed but not saved: the connection form, the entity list from Home Assistant, the picker's filter.
+const haUi = { url: null, token: "", status: null, entities: null, loading: false, q: "", domain: "" };
+const HA_DOMAINS = { light: "Lights", switch: "Switches", sensor: "Sensors", binary_sensor: "Binary sensors", climate: "Climate",
+                     cover: "Covers", fan: "Fans", lock: "Locks", media_player: "Media players", scene: "Scenes", script: "Scripts",
+                     button: "Buttons", input_boolean: "Toggles", automation: "Automations", person: "People", weather: "Weather" };
+const HA_SWATCHES = ["#ffb224", "#6cb4ff", "#ff8a4c", "#3dd68c", "#5ed3c6", "#b49cff", "#ff6b6b", "#9aa0aa"];
+const haEntity = (id) => haUi.entities?.find((e) => e.id === id);
+const haDomain = (id) => id.split(".")[0];
+
+function haModel() {
+  const all = [1, 2, 3, 4, 5, 6], rows = [1, 2, 3, 4];
+  return {
+    items: cur.homeassistant.grid, cols: meta.ha_grid.cols, rows: meta.ha_grid.rows, header: false, tab: "homeassistant",
+    what: "the Home Assistant page",
+    info: (it) => { const e = haEntity(it.entity);
+                    return { label: it.name || e?.name || it.entity, icon: it.icon || e?.icon || "sensors", widths: all, heights: rows }; },
+    note: (it) => (haUi.entities && !haEntity(it.entity) ? "Not found in Home Assistant" : ""),
+    value: (it) => { const e = haEntity(it.entity); return e ? haValue(e) : ""; },
+    make: (id, x, y) => {
+      const d = haDomain(id);
+      const [w, hh] = d === "climate" ? [2, 2] : ["sensor", "light", "media_player", "cover", "weather"].includes(d) ? [2, 1] : [1, 1];
+      return { entity: id, x, y, w, h: hh };
+    },
+    sel: () => selHA, setSel: (i) => { selHA = i; },
+  };
+}
+
+function haValue(e) {
+  if (["scene", "script", "button", "input_button"].includes(e.domain)) return "";
+  const s = e.state.replace(/_/g, " ");
+  if (!e.unit) return s.charAt(0).toUpperCase() + s.slice(1);
+  return e.unit === "%" || e.unit.startsWith("°") ? `${e.state}${e.unit}` : `${e.state} ${e.unit}`;
+}
+
+async function haLoad(force) {
+  if (haUi.loading) return;
+  haUi.loading = true;
+  const st = await act("ha_status", {}, true);
+  if (st) haUi.status = st;
+  if (st?.configured && st?.token && (force || !haUi.entities)) {
+    const r = await act("ha_entities", {}, true);
+    haUi.entities = r ? r.entities : [];
+  }
+  haUi.loading = false;
+  render();
+}
+
+async function haConnect() {
+  const url = (haUi.url ?? "").trim();
+  if (!url) { toast("Type Home Assistant's address first.", true); return; }
+  const r = await act("ha_connect", { url, token: haUi.token.trim() });
+  if (!r) return;
+  haUi.token = "";
+  // The address is saved now; keep any unsaved card edits but take the saved address.
+  cur.homeassistant.url = orig.homeassistant.url;
+  haUi.url = orig.homeassistant.url;
+  haUi.entities = null;
+  await new Promise((res) => setTimeout(res, 800));   // give the companion a moment to connect
+  haLoad(true);
+}
+
+function renderHA() {
+  if (haUi.url == null) haUi.url = cur.homeassistant.url || "";
+  if (!haUi.status && !haUi.loading) haLoad();
+  const st = haUi.status;
+  const connected = st?.online;
+  const statusLine = !st ? "Checking…"
+    : !st.configured ? "Not set up yet."
+    : !st.token ? "No access token saved yet."
+    : connected ? `Connected to ${st.url}.`
+    : st.error ? `Not connected: ${st.error}.` : cur.homeassistant.grid.length ? "Connecting…" : `Ready: ${st.url}. Add cards below.`;
+
+  const head = [
+    h("h2", {}, "Home Assistant"),
+    h("p", { class: "lead" }, `A page of Home Assistant entities on the board: tap a light or a plug to switch it, read sensors, ` +
+      `set a thermostat. DeskHub on this ${PC()} talks to Home Assistant; the board only shows what it sends.`),
+    h("section", { class: "panel fw" },
+      h("h3", {}, "Connection", h("span", { class: "hint" + (connected ? " ok" : "") }, statusLine)),
+      h("div", { class: "form-row end" },
+        field("Address", textInput(haUi, "url", { placeholder: "http://homeassistant.local:8123" })),
+        field("Long-lived access token", secretInput(haUi, "token",
+          { placeholder: st?.token ? `Saved in the ${STORE()}` : "Paste the token" })),
+        h("button", { type: "button", class: "primary", onclick: haConnect }, st?.token ? "Check and save" : "Connect")),
+      h("p", { class: "hint" }, "To make a token: in Home Assistant open your profile (bottom left), then Security, then " +
+        "Long-lived access tokens, Create token. It's kept in the " + STORE() + ", never in config.toml."),
+      st?.token ? h("div", { class: "actions-row" },
+        h("button", { type: "button", class: "quiet", onclick: async () => {
+          if (confirm("Remove the saved Home Assistant token?") && await act("ha_token_remove")) { haUi.status = null; haUi.entities = null; render(); }
+        } }, "Remove token"),
+        h("button", { type: "button", class: "quiet", onclick: () => haLoad(true) }, "Reload entities")) : null),
+  ];
+  if (!cur.homeassistant.url && !cur.homeassistant.grid.length) return [...head, problemList("homeassistant")];
+
+  const gm = haModel();
+  const board = renderBoardPreview(gm);
+  const side = h("div", { class: "side" });
+  const sel = gm.items[selHA];
+  if (sel) {
+    const e = haEntity(sel.entity);
+    const set = (k, v) => update(() => { if (v) gm.items[selHA][k] = v; else delete gm.items[selHA][k]; });
+    side.append(h("h3", {}, gm.info(sel).label),
+      h("div", { class: "selected-panel" },
+        h("p", { class: "hint" }, sel.entity + (e ? ` · ${haValue(e)}` : "")),
+        sizePicker(gm, sel),
+        h("label", { class: "field" }, h("span", {}, "Name on the board"),
+          h("input", { type: "text", value: sel.name || "", maxlength: "40", placeholder: e?.name || "",
+                       onchange: (ev) => set("name", ev.target.value.trim()) })),
+        h("div", { class: "field" }, h("span", { class: "hint" }, "Icon"),
+          h("div", { class: "icon-pick small", role: "group", "aria-label": "Icon" },
+            h("button", { type: "button", title: "Automatic", "aria-pressed": String(!sel.icon), onclick: () => set("icon", "") }, "auto"),
+            meta.ha_icons.map((n) => h("button", { type: "button", title: n, "aria-label": n, "aria-pressed": String(sel.icon === n),
+                                                   onclick: () => set("icon", n) }, icon(n))))),
+        h("div", { class: "field" }, h("span", { class: "hint" }, "Color when on"),
+          h("div", { class: "swatches" },
+            h("button", { type: "button", class: "auto", title: "Automatic", "aria-pressed": String(!sel.color), onclick: () => set("color", "") }, "auto"),
+            HA_SWATCHES.map((c) => h("button", { type: "button", style: { background: c }, title: c, "aria-label": c,
+                                                 "aria-pressed": String(sel.color === c), onclick: () => set("color", c) })))),
+        h("p", { class: "hint" }, "Big cards (2 × 2 and up) get a slider for lights, covers and fans, and − / + for a thermostat.")));
+  }
+
+  // The entity picker: search, a domain filter, and a list to drag from (or click).
+  const placed = new Set(gm.items.map((it) => it.entity));
+  let list = null;
+  if (!haUi.entities) {
+    list = h("p", { class: "hint" }, st?.token ? "Loading entities…" : "Connect to see your entities.");
+  } else {
+    const q = haUi.q.trim().toLowerCase();
+    const found = haUi.entities.filter((e) => !placed.has(e.id) && (!haUi.domain || e.domain === haUi.domain) &&
+      (!q || e.name.toLowerCase().includes(q) || e.id.includes(q)));
+    list = h("div", { class: "palette ha-list" },
+      found.slice(0, 80).map((e) => {
+        const chip = h("div", { class: "chip", tabindex: "0", role: "button", title: `${e.id}: drag onto the page, or press Enter`,
+                                onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); addToGrid(gm, e.id); } } },
+          icon(e.icon), h("span", { class: "label" }, e.name), h("small", {}, haValue(e)));
+        chip.addEventListener("pointerdown", (ev) => {
+          startDrag(ev, document.querySelector(".board"), geometry(cur.pages.nav, false, gm), "add", -1, e.id, gm);
+        });
+        chip.addEventListener("dblclick", () => addToGrid(gm, e.id));
+        return chip;
+      }),
+      found.length > 80 ? h("p", { class: "hint" }, `${found.length - 80} more: search to narrow it down.`) : null,
+      !found.length ? h("p", { class: "empty" }, "Nothing matches.") : null);
+  }
+  const domains = haUi.entities ? [...new Set(haUi.entities.map((e) => e.domain))].sort() : [];
+  side.append(h("h3", {}, "Add entities"),
+    h("div", { class: "ha-filter" },
+      h("input", { type: "search", placeholder: "Search", value: haUi.q, "aria-label": "Search entities",
+                   oninput: (e) => { haUi.q = e.target.value; render(); } }),
+      h("select", { "aria-label": "Kind", onchange: (e) => { haUi.domain = e.target.value; render(); } },
+        h("option", { value: "" }, "Everything"),
+        domains.map((d) => h("option", { value: d, selected: d === haUi.domain }, HA_DOMAINS[d] || d)))),
+    list,
+    h("p", { class: "hint" }, "Drag one onto a free spot (or double-click it). Drop a card on another to swap them; drag one off the board to remove it."));
+
+  return [...head,
+    h("div", { class: "home-layout", style: { marginTop: "16px" } }, board, side),
+    problemList("homeassistant")];
+}
+
 const EXTRA_VIEWS = { board: renderBoard, calendars: renderCalendars, printers: renderPrinters, games: renderGames,
-                      services: renderServices };
+                      services: renderServices, homeassistant: renderHA };

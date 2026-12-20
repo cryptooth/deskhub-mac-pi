@@ -87,7 +87,7 @@ void ui_send_server(const char *cmd, int value);
 void ui_show_page(int page);
 
 enum { PAGE_HOME, PAGE_STATS, PAGE_CLAUDE, PAGE_CALENDAR, PAGE_WEATHER, PAGE_MEDIA, PAGE_PRINTER, PAGE_SHORTCUTS, PAGE_TIMER, PAGE_GAMES, PAGE_NETWORK,
-       PAGE_GITHUB, PAGE_DISPLAY, PAGE_COUNT };
+       PAGE_GITHUB, PAGE_DISPLAY, PAGE_HA, PAGE_COUNT };
 
 // Pages shown in the rail (bit per PAGE_*). Home is always on.
 extern uint32_t g_pages_mask;
@@ -201,6 +201,11 @@ void github_page_create(lv_obj_t *page);
 
 // Display page: backlight level and screen off. Always shown.
 void display_page_create(lv_obj_t *page);
+
+// Home Assistant page: entity cards from the companion.
+void ha_page_create(lv_obj_t *page);
+void ha_refresh(const hub_ha_t *ha);
+void ha_set_online(bool online);
 void github_page_refresh(void);
 void net_refresh_live(void);   // the "Now" line, on each stats message
 void stats_set_view(int view);          // 0 = PC, 1 = Internet

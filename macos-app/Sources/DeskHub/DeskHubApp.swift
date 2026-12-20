@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MacCalendar.shared.start()
             MacMedia.shared.start()
             Board.shared.start()
+            HomeAssistant.shared.start()
             AIUsage.shared.start()
             Printers.shared.start()
             NetStats.shared.start()

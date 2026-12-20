@@ -38,7 +38,7 @@ Unzip, move it to Applications, open it. macOS 14 or later, Apple Silicon or Int
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots-pi/display.png" width="100%"><br><b>Display</b>: brightness, night dimming, screen off, rotate 180°</td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><img src="docs/screenshots-pi/homeassistant.png" width="100%"><br><b>Home Assistant</b>: your entities on a 6 × 4 grid you lay out in settings; tap to switch, sliders, thermostat (demo data)</td>
 </tr>
 </table>
 

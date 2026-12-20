@@ -3,8 +3,8 @@
 // every call carries the token from the address the companion opened.
 
 // Sections of config.toml the Save button writes.
-const SECTION_NAMES = { home: "Home layout", pages: "Pages", tiles: "Shortcuts", display: "Screen and night",
-                        services: "AI, internet and GitHub" };
+const SECTION_NAMES = { home: "Home layout", pages: "Pages", tiles: "Shortcuts", homeassistant: "Home Assistant",
+                        display: "Screen and night", services: "AI, internet and GitHub" };
 // The page a Home widget needs; widgets for hidden pages stay off the board.
 const WIDGET_PAGE = { ai: "ai", claude: "ai", events: "calendar", weather: "weather", media: "media", stats: "stats",
                       printer: "printer", game: "games", internet: "internet", net: "internet", github: "github" };
@@ -15,7 +15,7 @@ let meta = null, orig = null, cur = null, version = "", live = false, canRestart
 let needRestart = false;
 let section = "home";
 let problems = {};
-let selWidget = -1, selTile = -1;
+let selWidget = -1, selTile = -1, selHA = -1;
 
 // ---- helpers ------------------------------------------------------------------
 
@@ -86,9 +86,22 @@ function update(fn) {
   changed();
 }
 
-// ---- Home grid ----------------------------------------------------------------
+// ---- Grid editor (Home and Home Assistant) ---------------------------------------
+// A "grid model" says which list it edits and how its items look:
+//   items, cols, rows, header, info(it) -> {label, icon, widths, heights}, note(it), value(it),
+//   make(id, x, y), sel(), setSel(i), tab, what.
 
-function geometry(nav, header) {
+function homeModel() {
+  return {
+    items: cur.home.grid, cols: meta.grid.cols, rows: meta.grid.rows, header: cur.home.header, tab: "home", what: "Home",
+    info: (it) => widgetMeta(it.widget) || { label: it.widget, icon: "help", widths: [it.w], heights: [it.h] },
+    note: (it) => widgetNote(it.widget), value: () => "",
+    make: (id, x, y) => { const m = widgetMeta(id); return { widget: id, x, y, w: m.widths[0], h: m.heights[0] }; },
+    sel: () => selWidget, setSel: (i) => { selWidget = i; },
+  };
+}
+
+function geometry(nav, header, gm) {
   const side = nav !== "bottom";
   const pageX = nav === "left" ? 88 : 0;
   const pageW = side ? 712 : 800, pageH = side ? 480 : 412;
@@ -97,7 +110,7 @@ function geometry(nav, header) {
   const top = header ? 44 + gap : 0;
   const areaH = contentH - top;
   const ox = pageX + 20, oy = 20 + top;
-  const { cols, rows } = meta.grid;
+  const { cols, rows } = gm;
   return {
     pageX, pageW, pageH, gap, ox, oy, areaW, areaH, header,
     rect(x, y, w, hh) {
@@ -115,29 +128,27 @@ function geometry(nav, header) {
   };
 }
 
-function gridProblem(items) {
+function gridProblem(items, gm) {
   const taken = new Map();
-  const { cols, rows } = meta.grid;
+  const { cols, rows } = gm;
   for (const it of items) {
-    const m = widgetMeta(it.widget);
-    if (!m) return `${it.widget}: no such widget`;
+    const m = gm.info(it);
     if (!m.widths.includes(it.w) || !m.heights.includes(it.h)) return `${m.label} doesn't come ${it.w}×${it.h}`;
     if (it.x < 0 || it.y < 0 || it.x + it.w > cols || it.y + it.h > rows) return `${m.label} runs off the grid`;
     for (let cx = it.x; cx < it.x + it.w; cx++) {
       for (let cy = it.y; cy < it.y + it.h; cy++) {
         const k = cx + "," + cy;
-        if (taken.has(k)) return `${m.label} overlaps ${widgetMeta(taken.get(k)).label}`;
-        taken.set(k, it.widget);
+        if (taken.has(k)) return `${m.label} overlaps ${gm.info(taken.get(k)).label}`;
+        taken.set(k, it);
       }
     }
   }
   return null;
 }
 
-function fits(grid, skip, cand) {
-  return !gridProblem(grid.filter((_, i) => i !== skip).concat([cand]));
+function fits(gm, skip, cand) {
+  return !gridProblem(gm.items.filter((_, i) => i !== skip).concat([cand]), gm);
 }
-
 const nearest = (list, v) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 
 function widgetNote(id) {
@@ -149,9 +160,9 @@ function widgetNote(id) {
   return "";
 }
 
-function renderHomePreview() {
-  const g = geometry(cur.pages.nav, cur.home.header);
-  const board = h("div", { class: "board", role: "group", "aria-label": "Home screen preview, 800 by 480" });
+function renderBoardPreview(gm) {
+  const g = geometry(cur.pages.nav, gm.header, gm);
+  const board = h("div", { class: "board", role: "group", "aria-label": `${gm.what} preview, 800 by 480` });
   const wrap = h("div", { class: "board-wrap" }, board);
 
   // Navigation bar with the enabled pages.
@@ -161,7 +172,7 @@ function renderHomePreview() {
   for (const p of cur.pages.enabled) {
     if (p === "internet") continue;   // a view inside PC stats, not a tab
     const pm = meta.pages.find((x) => x.id === p);
-    rail.append(h("div", { class: "tab" + (p === "home" ? " on" : ""), title: pm.label }, icon(pm.icon)));
+    if (pm) rail.append(h("div", { class: "tab" + (p === gm.tab ? " on" : ""), title: pm.label }, icon(pm.icon)));
   }
   board.append(rail);
 
@@ -171,28 +182,25 @@ function renderHomePreview() {
       h("span", {}, now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })),
       h("span", {}, now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))));
   }
-  const { cols, rows } = meta.grid;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const r = g.rect(x, y, 1, 1);
-      board.append(h("div", { class: "slot", style: px(r) }));
-    }
+  for (let y = 0; y < gm.rows; y++) {
+    for (let x = 0; x < gm.cols; x++) board.append(h("div", { class: "slot", style: px(g.rect(x, y, 1, 1)) }));
   }
-  cur.home.grid.forEach((it, i) => {
-    const m = widgetMeta(it.widget);
-    const note = widgetNote(it.widget);
+  gm.items.forEach((it, i) => {
+    const m = gm.info(it);
+    const note = gm.note(it), value = gm.value(it);
     const el = h("div", {
-      class: "widget" + (i === selWidget ? " selected" : ""), style: px(g.rect(it.x, it.y, it.w, it.h)),
+      class: "widget" + (i === gm.sel() ? " selected" : ""), style: px(g.rect(it.x, it.y, it.w, it.h)),
       tabindex: "0", role: "button", "aria-label": `${m.label}, ${it.w} by ${it.h}, at column ${it.x + 1} row ${it.y + 1}`,
-      onkeydown: (e) => widgetKey(e, i),
+      onkeydown: (e) => widgetKey(e, i, gm),
     },
-      h("div", { class: "name" }, icon(m.icon), m.label),
-      note ? h("div", { class: "off" }, note) : h("div", { class: "size" }, `${it.w} × ${it.h}`),
-      h("button", { type: "button", class: "remove", title: "Remove from Home", "aria-label": `Remove ${m.label} from Home`,
+      h("div", { class: "name" }, icon(m.icon), h("span", { class: "label" }, m.label)),
+      note ? h("div", { class: "off" }, note) : value ? h("div", { class: "value" }, value) : null,
+      h("div", { class: "size" }, `${it.w} × ${it.h}`),
+      h("button", { type: "button", class: "remove", title: `Remove from ${gm.what}`, "aria-label": `Remove ${m.label} from ${gm.what}`,
                     onpointerdown: (e) => e.stopPropagation(),
-                    onclick: () => update(() => { cur.home.grid.splice(i, 1); selWidget = -1; }) }, icon("delete")),
+                    onclick: () => update(() => { gm.items.splice(i, 1); gm.setSel(-1); }) }, icon("delete")),
       h("div", { class: "grip", title: "Drag to resize" }, icon("south_east")));
-    el.addEventListener("pointerdown", (e) => startDrag(e, board, g, e.target.closest(".grip") ? "resize" : "move", i));
+    el.addEventListener("pointerdown", (e) => startDrag(e, board, g, e.target.closest(".grip") ? "resize" : "move", i, null, gm));
     board.append(el);
   });
   requestAnimationFrame(() => fitBoard(wrap, board));
@@ -214,13 +222,13 @@ window.addEventListener("resize", () => {
   if (b) fitBoard(b.parentElement, b);
 });
 
-// One drag at a time: moving or resizing a placed widget, or adding one from the list.
-function startDrag(e, board, g, mode, index, widget) {
+// One drag at a time: moving or resizing a placed item, or adding one from the list.
+function startDrag(e, board, g, mode, index, id, gm) {
   if (e.button !== 0) return;
   e.preventDefault();
-  const grid = cur.home.grid;
+  const grid = gm.items;
   const it = index >= 0 ? grid[index] : null;
-  const m = widgetMeta(it ? it.widget : widget);
+  const m = it ? gm.info(it) : null;
   const toBoard = (ev) => {
     const r = board.getBoundingClientRect(), s = parseFloat(board.dataset.scale || "1");
     return { x: (ev.clientX - r.left) / s, y: (ev.clientY - r.top) / s };
@@ -228,7 +236,7 @@ function startDrag(e, board, g, mode, index, widget) {
   const start = toBoard(e);
   const grab = it ? g.cellAt(start.x, start.y) : null;
   const ghost = h("div", { class: "ghost", hidden: true });
-  const ghost2 = h("div", { class: "ghost", hidden: true });   // where the other widget goes in a swap
+  const ghost2 = h("div", { class: "ghost", hidden: true });   // where the other item goes in a swap
   board.append(ghost, ghost2);
   const srcEl = e.currentTarget;
   srcEl.setPointerCapture(e.pointerId);
@@ -242,11 +250,11 @@ function startDrag(e, board, g, mode, index, widget) {
     const c = g.cellAt(p.x, p.y);
     swap = null;
     ghost2.hidden = true;
-    // Dropping a widget onto another one trades their places, when both still fit.
+    // Dropping an item onto another one trades their places, when both still fit.
     const j = it && mode === "move" && c.inside ? grid.findIndex((o, k) => k !== index &&
       c.x >= o.x && c.x < o.x + o.w && c.y >= o.y && c.y < o.y + o.h) : -1;
     for (const [a, b] of j >= 0 ? swapPlaces(it, grid[j]) : []) {
-      if (!gridProblem(grid.map((o, k) => (k === index ? a : k === j ? b : o)))) {
+      if (!gridProblem(grid.map((o, k) => (k === index ? a : k === j ? b : o)), gm)) {
         swap = { j, a, b };
         cand = a;
         ghost.hidden = ghost2.hidden = false;
@@ -263,12 +271,12 @@ function startDrag(e, board, g, mode, index, widget) {
     } else if (it) {
       cand = { ...it, x: it.x + c.x - grab.x, y: it.y + c.y - grab.y };
     } else {
-      cand = { widget, x: c.x, y: c.y, w: m.widths[0], h: m.heights[0] };
+      cand = gm.make(id, c.x, c.y);
     }
     if (!cand) { ghost.hidden = true; return; }
     ghost.hidden = false;
     Object.assign(ghost.style, px(g.rect(cand.x, cand.y, cand.w, cand.h)));
-    ghost.classList.toggle("bad", !fits(grid, index, cand));
+    ghost.classList.toggle("bad", !fits(gm, index, cand));
   };
   const onUp = () => {
     srcEl.removeEventListener("pointermove", onMove);
@@ -278,17 +286,17 @@ function startDrag(e, board, g, mode, index, widget) {
     ghost2.remove();
     srcEl.classList.remove("dragging");
     if (!moved) {
-      if (it) update(() => { selWidget = index; });
+      if (it) update(() => { gm.setSel(index); });
       return;
     }
     if (swap) {
-      update(() => { grid[index] = swap.a; grid[swap.j] = swap.b; selWidget = index; });
+      update(() => { grid[index] = swap.a; grid[swap.j] = swap.b; gm.setSel(index); });
     } else if (it && mode === "move" && !cand) {
-      update(() => { grid.splice(index, 1); selWidget = -1; });   // dragged off the board
-    } else if (cand && fits(grid, index, cand)) {
+      update(() => { grid.splice(index, 1); gm.setSel(-1); });   // dragged off the board
+    } else if (cand && fits(gm, index, cand)) {
       update(() => {
         if (it) grid[index] = cand; else grid.push(cand);
-        selWidget = it ? index : grid.length - 1;
+        gm.setSel(it ? index : grid.length - 1);
       });
     }
   };
@@ -297,7 +305,7 @@ function startDrag(e, board, g, mode, index, widget) {
   srcEl.addEventListener("pointercancel", onUp);
 }
 
-// Ways to trade places between widgets p and q, as [new p, new q]: each takes the other's corner,
+// Ways to trade places between items p and q, as [new p, new q]: each takes the other's corner,
 // or, when they share a row (or column) but differ in size, they keep that span and swap order in it.
 function swapPlaces(p, q) {
   const out = [[{ ...p, x: q.x, y: q.y }, { ...q, x: p.x, y: p.y }]];
@@ -312,52 +320,68 @@ function swapPlaces(p, q) {
   return out;
 }
 
-function widgetKey(e, i) {
-  const it = cur.home.grid[i];
+function widgetKey(e, i, gm) {
+  const it = gm.items[i];
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (step) {
     e.preventDefault();
     const cand = { ...it, x: it.x + step[0], y: it.y + step[1] };
-    if (fits(cur.home.grid, i, cand)) update(() => { cur.home.grid[i] = cand; selWidget = i; });
+    if (fits(gm, i, cand)) update(() => { gm.items[i] = cand; gm.setSel(i); });
     document.querySelectorAll(".board .widget")[i]?.focus();
   } else if (e.key === "Delete" || e.key === "Backspace") {
-    update(() => { cur.home.grid.splice(i, 1); selWidget = -1; });
+    update(() => { gm.items.splice(i, 1); gm.setSel(-1); });
   } else if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
-    update(() => { selWidget = i; });
+    update(() => { gm.setSel(i); });
     document.querySelectorAll(".board .widget")[i]?.focus();
   }
 }
 
-function addWidget(id) {
-  const m = widgetMeta(id);
-  const { cols, rows } = meta.grid;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const cand = { widget: id, x, y, w: m.widths[0], h: m.heights[0] };
-      if (fits(cur.home.grid, -1, cand)) {
-        update(() => { cur.home.grid.push(cand); selWidget = cur.home.grid.length - 1; });
-        return;
+// Put a new item in the first free spot.
+function addToGrid(gm, id) {
+  for (let y = 0; y < gm.rows; y++) {
+    for (let x = 0; x < gm.cols; x++) {
+      for (const cand of [gm.make(id, x, y), { ...gm.make(id, x, y), w: 1, h: 1 }]) {
+        if (gm.info(cand).widths.includes(cand.w) && fits(gm, -1, cand)) {
+          update(() => { gm.items.push(cand); gm.setSel(gm.items.length - 1); });
+          return true;
+        }
       }
     }
   }
-  toast(`No free space for ${m.label}. Make room first.`, true);
+  toast(`No free space on ${gm.what}. Make room first.`, true);
+  return false;
+}
+
+// The size picker for the selected item: every size that fits where it is.
+function sizePicker(gm, sel) {
+  const m = gm.info(sel);
+  const sizes = [];
+  for (const hh of m.heights) for (const w of m.widths) {
+    const cand = { ...sel, w, h: hh };
+    if (fits(gm, gm.sel(), cand)) sizes.push(cand);
+  }
+  return h("label", { class: "field" }, h("span", {}, "Size (columns × rows)"),
+    h("select", { onchange: (e) => update(() => { const [w, hh] = e.target.value.split("x").map(Number);
+                                                    gm.items[gm.sel()] = { ...sel, w, h: hh }; }) },
+      sizes.map((c) => h("option", { value: `${c.w}x${c.h}`, selected: c.w === sel.w && c.h === sel.h }, `${c.w} × ${c.h}`))));
 }
 
 function renderHome() {
+  const gm = homeModel();
   const placed = new Set(cur.home.grid.map((g) => g.widget));
-  const board = renderHomePreview();
+  const board = renderBoardPreview(gm);
   const palette = h("div", { class: "palette" });
   const free = meta.widgets.filter((w) => !placed.has(w.id));
   if (!free.length) palette.append(h("p", { class: "empty" }, "Every widget is on Home."));
   for (const w of free) {
     const note = widgetNote(w.id);
     const chip = h("div", { class: "chip", tabindex: "0", role: "button", title: note || "Drag onto Home, or press Enter",
-                            onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addWidget(w.id); } } },
+                            onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addToGrid(gm, w.id); } } },
       icon(w.icon), w.label, h("small", {}, `${w.widths[0]}×${w.heights[0]}`));
     chip.addEventListener("pointerdown", (e) => {
       const b = document.querySelector(".board");
-      startDrag(e, b, geometry(cur.pages.nav, cur.home.header), "add", -1, w.id);
+      startDrag(e, b, geometry(cur.pages.nav, cur.home.header, gm), "add", -1, w.id, gm);
     });
     palette.append(chip);
   }
@@ -365,18 +389,8 @@ function renderHome() {
   const side = h("div", { class: "side" });
   const sel = cur.home.grid[selWidget];
   if (sel) {
-    const m = widgetMeta(sel.widget);
-    const sizes = [];
-    for (const hh of m.heights) for (const w of m.widths) {
-      const cand = { ...sel, w, h: hh };
-      if (fits(cur.home.grid, selWidget, cand)) sizes.push(cand);
-    }
-    side.append(h("h3", {}, m.label),
-      h("div", { class: "selected-panel" },
-        h("label", { class: "field" }, h("span", {}, "Size (columns × rows)"),
-          h("select", { onchange: (e) => update(() => { const [w, hh] = e.target.value.split("x").map(Number);
-                                                          cur.home.grid[selWidget] = { ...sel, w, h: hh }; }) },
-            sizes.map((c) => h("option", { value: `${c.w}x${c.h}`, selected: c.w === sel.w && c.h === sel.h }, `${c.w} × ${c.h}`)))),
+    side.append(h("h3", {}, gm.info(sel).label),
+      h("div", { class: "selected-panel" }, sizePicker(gm, sel),
         h("p", { class: "hint" }, "Drag to move it, drag its corner to resize. Arrow keys move it too.")));
   }
   side.append(h("h3", {}, "Not on Home"), palette,
@@ -739,7 +753,7 @@ function route() {
   window.addEventListener("hashchange", route);
   document.getElementById("save").addEventListener("click", save);
   document.getElementById("discard").addEventListener("click", () => update(() => {
-    cur = clone(orig); problems = {}; selWidget = -1; selTile = -1;
+    cur = clone(orig); problems = {}; selWidget = -1; selTile = -1; selHA = -1;
   }));
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); }

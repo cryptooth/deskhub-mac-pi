@@ -69,6 +69,27 @@ typedef struct {
     char icon[32];
 } hub_tile_t;
 
+// Home Assistant cards (6 x 4 grid), drawn by ui_ha.c.
+#define HUB_MAX_HA 24
+enum { HA_SENSOR, HA_TOGGLE, HA_LIGHT, HA_LEVEL, HA_CLIMATE, HA_BUTTON };
+typedef struct {
+    uint8_t x, y, w, h;
+    uint8_t kind;       // HA_*
+    bool on, avail;
+    int8_t level;       // brightness / position %, -1 = none
+    uint32_t glyph;     // Material Icons code point
+    uint32_t color;     // 0xRRGGBB
+    char name[40];
+    char value[40];
+    char sub[24];       // thermostat: what it's doing
+    char target[12];    // thermostat: set point
+} hub_ha_item_t;
+typedef struct {
+    bool online, configured;
+    int n;
+    hub_ha_item_t items[HUB_MAX_HA];
+} hub_ha_t;
+
 #define HUB_CLAUDE_DAYS 7
 #define HUB_CLAUDE_MODELS 4
 #define HUB_CLAUDE_POOLS 2

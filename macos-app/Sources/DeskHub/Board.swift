@@ -151,8 +151,8 @@ final class Board: @unchecked Sendable {
 
 enum Pages {
     static let all = ["home", "stats", "ai", "calendar", "weather", "media", "printer", "shortcuts", "timer", "games",
-                      "internet", "github", "display"]
-    static let aliases = ["network": "internet", "net": "internet", "claude": "ai"]
+                      "internet", "github", "homeassistant", "display"]
+    static let aliases = ["network": "internet", "net": "internet", "claude": "ai", "ha": "homeassistant", "home_assistant": "homeassistant"]
     /// Shortcuts and then Display (brightness) close the bar, as on the hub.
     static let defaultOrder = all.filter { $0 != "shortcuts" && $0 != "display" } + ["shortcuts", "display"]
 
@@ -164,11 +164,12 @@ enum Pages {
     static func enabled(_ cfg: [String: Any]) -> [String] {
         let netOff = cfg.table("internet")["enabled"] as? Bool == false
         guard let list = cfg.table("pages")["enabled"] as? [Any] else {
-            var want = Set(all.filter { !["printer", "games", "github"].contains($0) })
+            var want = Set(all.filter { !["printer", "games", "github", "homeassistant"].contains($0) })
             if netOff { want.remove("internet") }
             if !cfg.tables("printers").isEmpty { want.insert("printer") }
             if !cfg.tables("games").isEmpty { want.insert("games") }
             if homeGrid(cfg).contains(where: { $0["widget"] as? String == "github" }) { want.insert("github") }
+            if !HomeAssistant.baseURL(cfg).isEmpty && !HomeAssistant.items(cfg).isEmpty { want.insert("homeassistant") }
             return defaultOrder.filter { $0 == "home" || want.contains($0) }
         }
         var order = ["home"]

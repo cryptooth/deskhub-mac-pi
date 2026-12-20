@@ -166,6 +166,42 @@ static void on_events(const cJSON *m)
     display_unlock();
 }
 
+// Home Assistant cards: {"type":"ha","online":true,"items":[{"x":0,"y":0,"w":2,"h":1,"kind":"light",...}]}.
+static void on_ha(const cJSON *m)
+{
+    static hub_ha_t ha;
+    static const char *kinds[] = {"sensor", "toggle", "light", "level", "climate", "button"};
+    memset(&ha, 0, sizeof(ha));
+    ha.online = get_bool(m, "online");
+    ha.configured = get_bool(m, "configured");
+    const cJSON *it;
+    cJSON_ArrayForEach(it, cJSON_GetObjectItemCaseSensitive(m, "items")) {
+        if (ha.n >= HUB_MAX_HA) break;
+        int x = (int)get_num(it, "x", -1), y = (int)get_num(it, "y", -1), w = (int)get_num(it, "w", 1), h = (int)get_num(it, "h", 1);
+        if (x < 0 || y < 0 || w < 1 || h < 1 || x + w > 6 || y + h > 4) continue;
+        hub_ha_item_t *c = &ha.items[ha.n++];
+        c->x = (uint8_t)x; c->y = (uint8_t)y; c->w = (uint8_t)w; c->h = (uint8_t)h;
+        char kind[12];
+        copy_str(kind, sizeof(kind), it, "kind");
+        c->kind = HA_SENSOR;
+        for (int k = 0; k < (int)(sizeof(kinds) / sizeof(kinds[0])); k++) if (!strcmp(kind, kinds[k])) c->kind = (uint8_t)k;
+        c->on = get_bool(it, "on");
+        c->avail = get_bool(it, "avail");
+        double lv = get_num(it, "level", -1);
+        c->level = (int8_t)(lv >= 0 && lv <= 100 ? (int)lv : -1);
+        double g = get_num(it, "glyph", 0xe88a);
+        c->glyph = g >= 0xe000 && g <= 0xf8ff ? (uint32_t)g : 0xe88a;
+        c->color = get_color(it, "color", 0x9aa0aa);
+        copy_str(c->name, sizeof(c->name), it, "name");
+        copy_str(c->value, sizeof(c->value), it, "value");
+        copy_str(c->sub, sizeof(c->sub), it, "sub");
+        copy_str(c->target, sizeof(c->target), it, "target");
+    }
+    display_lock();
+    ui_set_ha(&ha);
+    display_unlock();
+}
+
 static void on_tiles(const cJSON *m)
 {
     static hub_tile_t tiles[HUB_MAX_TILES];
@@ -302,7 +338,7 @@ static void on_printer(const cJSON *m)
 static void on_layout(const cJSON *m)
 {
     static const char *names[] = {"home", "stats", "ai", "calendar", "weather", "media", "printer", "shortcuts", "timer", "games", "network",
-                                  "github", "display"};
+                                  "github", "display", "homeassistant"};
     uint32_t mask = 1; // Home is always shown
     uint8_t order[32];
     int n = 0;
@@ -608,6 +644,7 @@ static void on_text(int fd, char *text)
         else if (strcmp(type, "media_server") == 0) on_media_server(m);
         else if (strcmp(type, "events") == 0) on_events(m);
         else if (strcmp(type, "tiles") == 0 || strcmp(type, "shortcuts") == 0) on_tiles(m);
+        else if (strcmp(type, "ha") == 0) on_ha(m);
         else if (strcmp(type, "ai") == 0 || strcmp(type, "claude") == 0) on_claude(m);
         else if (strcmp(type, "printer") == 0) on_printer(m);
         else if (strcmp(type, "layout") == 0) on_layout(m);

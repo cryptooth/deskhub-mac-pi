@@ -5,7 +5,7 @@ enum SettingsActions {
     struct Failure: Error { let message: String; init(_ m: String) { message = m } }
 
     static let writes: Set<String> = ["calendar_add_link", "calendar_apple_add", "calendar_edit", "calendar_remove", "printer_add",
-                                      "printer_remove", "media_server_remove", "game_add", "game_remove"]
+                                      "printer_remove", "media_server_remove", "game_add", "game_remove", "ha_connect"]
     /// Next to the app's own executable (DeskHub.app/Contents/MacOS/deskhub-hook).
     static var hookPath: String { Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("deskhub-hook").path }
     static let hookEvents = ["Notification", "PermissionRequest", "PreToolUse", "UserPromptSubmit", "PostToolUse", "Stop", "SessionEnd"]
@@ -15,6 +15,13 @@ enum SettingsActions {
     static func run(_ name: String, _ args: [String: Any]) throws -> [String: Any] {
         switch name {
         case "secrets_status": return secretsStatus()
+        case "ha_connect": return try haConnect(args)
+        case "ha_status": return haStatus()
+        case "ha_entities": return try haEntities()
+        case "ha_token_remove":
+            Keychain.delete(service: HomeAssistant.service, account: "token")
+            HomeAssistant.shared.reconnect()
+            return ["message": "Home Assistant token removed."]
         case "github_token_set": return try githubSet(args)
         case "github_token_remove":
             Keychain.delete(service: GitHubContrib.service, account: "token")
@@ -76,6 +83,38 @@ enum SettingsActions {
     static func ensurePage(_ doc: inout TOMLEdit, _ cfg: [String: Any], _ page: String) {
         guard var list = cfg.table("pages")["enabled"] as? [Any] else { return }
         if !list.contains(where: { Pages.normalize($0) == page }) { list.append(page); doc.set("pages", "enabled", list.map { String(describing: $0) }) }
+    }
+
+    // MARK: Home Assistant
+
+    /// Check the address and token, keep the token in the keychain and the address in config.toml.
+    /// An empty token keeps the saved one (changing only the address).
+    static func haConnect(_ a: [String: Any]) throws -> [String: Any] {
+        var url = try text(a, "url", "the address")
+        while url.hasSuffix("/") { url.removeLast() }
+        if !url.lowercased().hasPrefix("http") { url = "http://" + url }
+        var token = try text(a, "token", "the token", required: false)
+        if token.isEmpty {
+            guard let saved = Keychain.get(service: HomeAssistant.service, account: "token") else { throw Failure("paste a long-lived access token") }
+            token = saved
+        }
+        let place = try HomeAssistant.check(url: url, token: token)
+        Keychain.set(service: HomeAssistant.service, account: "token", value: token)
+        let (doc0, cfg) = try load()
+        var doc = doc0
+        if HomeAssistant.baseURL(cfg) != url { doc.set("homeassistant", "url", url) }
+        try save(doc)
+        HomeAssistant.shared.reconnect()
+        return ["message": "Connected" + (place.isEmpty ? "." : " to \(place).") + " Now add entities to the page."]
+    }
+
+    static func haStatus() -> [String: Any] { HomeAssistant.shared.status }
+
+    static func haEntities() throws -> [String: Any] {
+        let url = HomeAssistant.baseURL(Engine.config)
+        guard !url.isEmpty else { throw Failure("connect to Home Assistant first") }
+        guard let token = Keychain.get(service: HomeAssistant.service, account: "token") else { throw Failure("paste a long-lived access token first") }
+        return ["entities": try HomeAssistant.entities(url: url, token: token)]
     }
 
     // MARK: keys and hooks

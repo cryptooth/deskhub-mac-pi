@@ -11,6 +11,10 @@ final class SettingsServer: @unchecked Sendable {
     private var listener: NWListener?
     private(set) var port: UInt16 = 0
     private let token: String = {
+        #if DEBUG
+        // Development builds only: a fixed token so tests can open the page.
+        if let t = ProcessInfo.processInfo.environment["DESKHUB_SETTINGS_TOKEN"], !t.isEmpty { return t }
+        #endif
         var b = [UInt8](repeating: 0, count: 24)
         _ = SecRandomCopyBytes(kSecRandomDefault, b.count, &b)
         return Data(b).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")

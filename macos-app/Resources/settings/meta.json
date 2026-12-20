@@ -69,6 +69,11 @@
    "icon": "commit"
   },
   {
+   "id": "homeassistant",
+   "label": "Home Assistant",
+   "icon": "house"
+  },
+  {
    "id": "display",
    "label": "Display (brightness)",
    "icon": "brightness_6"

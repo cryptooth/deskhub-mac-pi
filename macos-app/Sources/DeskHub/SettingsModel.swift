@@ -3,7 +3,7 @@ import Foundation
 /// What the settings page edits (configurator/model.py): config.toml read as plain
 /// JSON, checked, and written back with TOMLEdit so comments survive.
 enum SettingsModel {
-    static let sections = ["pages", "home", "tiles", "display", "services"]
+    static let sections = ["pages", "home", "tiles", "display", "services", "homeassistant"]
     static let agents = ["auto", "claude", "codex", "antigravity"]
     static let githubColors = ["green", "accent"]
     static let stateChoices = ["mic_mute", "speaker_mute"]
@@ -43,6 +43,8 @@ enum SettingsModel {
             return a
         }
         m["presets"] = [String]()
+        m["ha_icons"] = HomeAssistant.glyphs.keys.sorted()
+        m["ha_grid"] = ["cols": HomeAssistant.cols, "rows": HomeAssistant.rows]
         return m
     }
 
@@ -109,11 +111,23 @@ enum SettingsModel {
             "display": ["pc_sleep": Pages.pcSleepMode(cfg), "screen_off_minutes": screenOff(cfg),
                         "night": nightText(cfg), "night_style": Pages.nightStyle(cfg)],
             "services": readServices(cfg),
+            "homeassistant": readHA(cfg),
             "lists": ["calendars": cfg.table("calendar").tables("feeds").map(describeFeed),
                       "printers": cfg.tables("printers").map(describePrinter),
                       "games": cfg.tables("games").map(describeGame),
                       "media_servers": mediaEntries(cfg).map(describeMedia)],
         ]
+    }
+
+    static func readHA(_ cfg: [String: Any]) -> [String: Any] {
+        ["url": HomeAssistant.baseURL(cfg),
+         "grid": HomeAssistant.items(cfg).map { it -> [String: Any] in
+             var o: [String: Any] = ["entity": it.entity, "x": it.x, "y": it.y, "w": it.w, "h": it.h]
+             if !it.name.isEmpty { o["name"] = it.name }
+             if !it.icon.isEmpty { o["icon"] = it.icon }
+             if !it.color.isEmpty { o["color"] = it.color }
+             return o
+         }]
     }
 
     static func readServices(_ cfg: [String: Any]) -> [String: Any] {
@@ -257,6 +271,25 @@ enum SettingsModel {
             }
             if !errs.isEmpty { out["display"] = errs }
         }
+        if let ha = state["homeassistant"] as? [String: Any] {
+            var errs: [String] = []
+            let url = (ha["url"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            if !url.isEmpty && url.range(of: "^https?://[^ ]+$", options: .regularExpression) == nil {
+                errs.append("the address looks like http://homeassistant.local:8123")
+            }
+            var placed: [HomeAssistant.Item] = []
+            for g in ha["grid"] as? [[String: Any]] ?? [] {
+                guard let x = num(g["x"]), let y = num(g["y"]), let w = num(g["w"]), let hh = num(g["h"]) else { errs.append("a card is missing its place or size"); break }
+                let it = HomeAssistant.Item(entity: (g["entity"] as? String ?? "").lowercased(), x: Int(x), y: Int(y), w: Int(w), h: Int(hh),
+                                            name: g["name"] as? String ?? "", icon: g["icon"] as? String ?? "", color: g["color"] as? String ?? "")
+                if !it.entity.contains(".") { errs.append("a card has no entity"); continue }
+                if !HomeAssistant.fits(placed, it) { errs.append("\(it.entity): runs off the 6x4 grid or overlaps another card"); continue }
+                if !it.icon.isEmpty && HomeAssistant.glyphs[it.icon] == nil { errs.append("\(it.entity): no icon called \(it.icon)") }
+                if !it.color.isEmpty && it.color.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) == nil { errs.append("\(it.entity): color must look like #3a4256") }
+                placed.append(it)
+            }
+            if !errs.isEmpty { out["homeassistant"] = errs }
+        }
         if let s = state["services"] as? [String: Any] {
             var errs: [String] = []
             let host = (s["hub_host"] as? String ?? "").trimmingCharacters(in: .whitespaces)
@@ -296,6 +329,20 @@ enum SettingsModel {
             h["header"] = h["header"] as? Bool ?? true
             return h
         }
+        if name == "homeassistant", let ha = v as? [String: Any] {
+            var url = (ha["url"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            while url.hasSuffix("/") { url.removeLast() }
+            let grid: [[String: Any]] = (ha["grid"] as? [[String: Any]] ?? []).map { g in
+                var o: [String: Any] = ["entity": (g["entity"] as? String ?? "").trimmingCharacters(in: .whitespaces).lowercased(),
+                                        "x": Int(num(g["x"]) ?? 0), "y": Int(num(g["y"]) ?? 0), "w": Int(num(g["w"]) ?? 1), "h": Int(num(g["h"]) ?? 1)]
+                for k in ["name", "icon", "color"] {
+                    let t = (g[k] as? String ?? "").trimmingCharacters(in: .whitespaces)
+                    if !t.isEmpty { o[k] = k == "color" ? t.lowercased() : t }
+                }
+                return o
+            }
+            return ["url": url, "grid": grid] as [String: Any]
+        }
         if name == "display", let d = v as? [String: Any] {
             let night = (d["night"] as? String ?? "").trimmingCharacters(in: .whitespaces)
             return ["pc_sleep": Pages.sleepAlias(d["pc_sleep"] as? String ?? "screen_off"), "screen_off_minutes": Int(num(d["screen_off_minutes"]) ?? 0),
@@ -325,6 +372,7 @@ enum SettingsModel {
             case "tiles": writeTiles(&doc, cfg, v as? [[String: Any]] ?? [])
             case "display": writeDisplay(&doc, cfg, v as? [String: Any] ?? [:])
             case "services": writeServices(&doc, cfg, v as? [String: Any] ?? [:])
+            case "homeassistant": writeHA(&doc, cfg, v as? [String: Any] ?? [:])
             default: break
             }
             changed.append(name)
@@ -386,6 +434,28 @@ enum SettingsModel {
         } else { doc.remove("display", "night") }
         let style = n["night_style"] as! String
         if (style != "screen_off" || disp["night_style"] != nil) && disp.str("night_style") != style { doc.set("display", "night_style", style) }
+    }
+
+    static func writeHA(_ doc: inout TOMLEdit, _ cfg: [String: Any], _ ha: [String: Any]) {
+        let n = normSection("homeassistant", ha) as! [String: Any]
+        let url = n["url"] as! String
+        if url != HomeAssistant.baseURL(cfg) {
+            if url.isEmpty { doc.remove("homeassistant", "url") } else { doc.set("homeassistant", "url", url) }
+        }
+        let grid = (n["grid"] as! [[String: Any]]).sorted { (($0["y"] as! Int), ($0["x"] as! Int)) < (($1["y"] as! Int), ($1["x"] as! Int)) }
+        let rows: [Any] = grid.map { g -> TOMLEdit.Row in
+            var r: TOMLEdit.Row = [("entity", g["entity"]!), ("x", g["x"]!), ("y", g["y"]!), ("w", g["w"]!), ("h", g["h"]!)]
+            for k in ["name", "icon", "color"] { if let v = g[k] { r.append((k, v)) } }
+            return r
+        }
+        doc.set("homeassistant", "grid", rows, multiline: true)
+        // A page with cards shows by itself; with an explicit [pages] list it has to be in it.
+        if !grid.isEmpty, var list = cfg.table("pages")["enabled"] as? [Any],
+           !list.contains(where: { Pages.normalize($0) == "homeassistant" }),
+           (cfg.table("homeassistant")["grid"] as? [Any] ?? []).isEmpty {
+            list.append("homeassistant")
+            doc.set("pages", "enabled", list.map { Pages.normalize($0) })
+        }
     }
 
     static func writeServices(_ doc: inout TOMLEdit, _ cfg: [String: Any], _ s: [String: Any]) {

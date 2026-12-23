@@ -94,10 +94,16 @@ static int jpg_out(JDEC *jd, void *bitmap, JRECT *r)
 {
     jpg_t *j = jd->device;
     const uint8_t *p = bitmap;
+    // LVGL's copy of TJpgDec writes each pixel as B, G, R (see tjpgd.c mcu_output),
+    // not the R, G, B of upstream TJpgDec: swap back, or red covers show blue.
     for (int y = r->top; y <= r->bottom; y++) {
         int n = r->right - r->left + 1;
-        memcpy(j->rgb + ((size_t)y * j->w + r->left) * 3, p, (size_t)n * 3);
-        p += n * 3;
+        uint8_t *d = j->rgb + ((size_t)y * j->w + r->left) * 3;
+        for (int x = 0; x < n; x++, p += 3, d += 3) {
+            d[0] = p[2];
+            d[1] = p[1];
+            d[2] = p[0];
+        }
     }
     return 1;
 }

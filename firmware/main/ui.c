@@ -473,6 +473,48 @@ void ui_send_media(const char *cmd, int value)
 
 // ---- navigation ------------------------------------------------------------
 
+// ---- page slide: the old page slides out as the new one slides in ------------
+// Direction follows the bar order: a page further along comes in from the right.
+// The pages sit in a clipping holder so nothing slides over the bar.
+#define SLIDE_MS 220
+
+static lv_obj_t *s_slide_out, *s_slide_in;
+static int s_slide_dir;
+static lv_anim_t *s_slide;
+
+static void slide_exec(void *var, int32_t v)
+{
+    (void)var;
+    lv_obj_set_style_translate_x(s_slide_out, -s_slide_dir * v, 0);
+    lv_obj_set_style_translate_x(s_slide_in, s_slide_dir * (PAGE_W - v), 0);
+}
+
+static void slide_done(lv_anim_t *a)
+{
+    (void)a;
+    if (s_slide_out) {
+        lv_obj_add_flag(s_slide_out, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_translate_x(s_slide_out, 0, 0);
+    }
+    if (s_slide_in) lv_obj_set_style_translate_x(s_slide_in, 0, 0);
+    s_slide_out = s_slide_in = NULL;
+    s_slide = NULL;
+}
+
+// A new switch while one is sliding: finish that one at once.
+static void slide_finish(void)
+{
+    if (!s_slide) return;
+    lv_anim_delete(&s_slide_dir, slide_exec);
+    slide_done(NULL);
+}
+
+static int order_pos(int page)
+{
+    for (int i = 0; i < PAGE_COUNT; i++) if (s_order[i] == page) return i;
+    return -1;
+}
+
 void ui_show_page(int page)
 {
     // Internet is a view inside the Stats page, not a page of its own.
@@ -483,11 +525,13 @@ void ui_show_page(int page)
     }
     if (page < 0 || page >= PAGE_COUNT || page == s_page) return;
     if (!(g_pages_mask & (1u << page))) page = PAGE_HOME;  // turned off in config
-    // Instant switch: hiding/showing redraws only the page area once.
+    if (page == s_page) return;
+    slide_finish();
+    int old = s_page;
     for (int i = 0; i < PAGE_COUNT; i++) {
         bool on = i == page;
         if (on) lv_obj_remove_flag(s_pages[i], LV_OBJ_FLAG_HIDDEN);
-        else lv_obj_add_flag(s_pages[i], LV_OBJ_FLAG_HIDDEN);
+        else if (i != old) lv_obj_add_flag(s_pages[i], LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_style_bg_opa(s_nav[i], on ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
         lv_obj_set_style_text_color(lv_obj_get_child(s_nav[i], 0),
                                     lv_color_hex(on ? COL_TEXT : COL_MUTED), 0);
@@ -495,6 +539,25 @@ void ui_show_page(int page)
         if (i == PAGE_CLAUDE) lv_obj_set_style_image_opa(lv_obj_get_child(s_nav[i], 0), on ? LV_OPA_COVER : LV_OPA_50, 0);
     }
     s_page = page;
+    if (old < 0) return;
+    int a = order_pos(old), b = order_pos(page);
+    if (a < 0 || b < 0) {   // no order to go by: switch at once
+        lv_obj_add_flag(s_pages[old], LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+    s_slide_out = s_pages[old];
+    s_slide_in = s_pages[page];
+    s_slide_dir = b > a ? 1 : -1;
+    lv_obj_set_style_translate_x(s_slide_in, s_slide_dir * PAGE_W, 0);
+    lv_anim_t an;
+    lv_anim_init(&an);
+    lv_anim_set_var(&an, &s_slide_dir);
+    lv_anim_set_exec_cb(&an, slide_exec);
+    lv_anim_set_values(&an, 0, PAGE_W);
+    lv_anim_set_duration(&an, SLIDE_MS);
+    lv_anim_set_path_cb(&an, lv_anim_path_ease_out);
+    lv_anim_set_completed_cb(&an, slide_done);
+    s_slide = lv_anim_start(&an);
 }
 
 static void nav_cb(lv_event_t *e)
@@ -528,8 +591,7 @@ static void swipe_cb(lv_event_t *e)
     lv_dir_t dir = lv_indev_get_gesture_dir(indev);
     if (dir != LV_DIR_LEFT && dir != LV_DIR_RIGHT) return;
     if (drag_widget(lv_indev_get_active_obj())) return;
-    int at = -1;
-    for (int i = 0; i < PAGE_COUNT; i++) if (s_order[i] == s_page) at = i;
+    int at = order_pos(s_page);
     if (at < 0) return;
     int step = dir == LV_DIR_LEFT ? 1 : -1;
     for (int i = at + step; i >= 0 && i < PAGE_COUNT; i += step) {
@@ -586,6 +648,7 @@ static void apply_layout(void)
     stats_set_net_enabled(g_pages_mask & (1u << PAGE_NETWORK));
     home_apply_layout();
     if (s_page >= 0 && !(g_pages_mask & (1u << s_page))) {
+        slide_finish();
         int old = s_page;
         s_page = -1;
         lv_obj_add_flag(s_pages[old], LV_OBJ_FLAG_HIDDEN);
@@ -953,11 +1016,17 @@ void ui_init(void)
         printer_create, shortcuts_create, timer_page_create, games_page_create, page_none,
         github_page_create, display_page_create, ha_page_create,
     };
+    // Holder for the pages: clips them while they slide (see ui_show_page).
+    lv_obj_t *holder = lv_obj_create(scr);
+    lv_obj_remove_style_all(holder);
+    lv_obj_set_size(holder, PAGE_W, PAGE_H);
+    lv_obj_set_pos(holder, g_nav == NAV_LEFT ? RAIL_W : 0, 0);
+    lv_obj_remove_flag(holder, LV_OBJ_FLAG_SCROLLABLE);
     for (int i = 0; i < PAGE_COUNT; i++) {
-        lv_obj_t *p = lv_obj_create(scr);
+        lv_obj_t *p = lv_obj_create(holder);
         lv_obj_remove_style_all(p);
         lv_obj_set_size(p, PAGE_W, PAGE_H);
-        lv_obj_set_pos(p, g_nav == NAV_LEFT ? RAIL_W : 0, 0);
+        lv_obj_set_pos(p, 0, 0);
         lv_obj_set_style_pad_all(p, PAD, 0);
         lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_add_flag(p, LV_OBJ_FLAG_HIDDEN);

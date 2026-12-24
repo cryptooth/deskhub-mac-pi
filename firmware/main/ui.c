@@ -77,6 +77,7 @@ int g_nav = NAV_LEFT;
 #define RAIL_GAP 2
 #define RAIL_TAB_MAX 52
 static int s_page = -1;
+static uint8_t s_order[PAGE_COUNT];   // tab order in the bar (see load_order)
 
 // Default until the companion says otherwise: everything but the printer page.
 uint32_t g_pages_mask = ((1u << PAGE_COUNT) - 1) & ~(1u << PAGE_PRINTER) & ~(1u << PAGE_GITHUB) & ~(1u << PAGE_HA);
@@ -501,6 +502,47 @@ static void nav_cb(lv_event_t *e)
     ui_show_page((int)(intptr_t)lv_event_get_user_data(e));
 }
 
+// ---- swipe: left/right across a page moves to the next/previous tab ---------
+// The tabs still work; a swipe walks the bar's order (s_order), skipping pages
+// that are turned off. It doesn't wrap. Swipes that start on a slider, arc,
+// or switch are theirs (volume, brightness, the timer dial), not ours.
+
+static bool page_on(int page)
+{
+    return (g_pages_mask & (1u << page)) && page != PAGE_NETWORK;
+}
+
+static bool drag_widget(lv_obj_t *o)
+{
+    for (; o; o = lv_obj_get_parent(o)) {
+        if (lv_obj_check_type(o, &lv_slider_class) || lv_obj_check_type(o, &lv_arc_class) ||
+            lv_obj_check_type(o, &lv_switch_class)) return true;
+    }
+    return false;
+}
+
+static void swipe_cb(lv_event_t *e)
+{
+    lv_indev_t *indev = lv_indev_active();
+    if (!indev || s_page < 0) return;
+    lv_dir_t dir = lv_indev_get_gesture_dir(indev);
+    if (dir != LV_DIR_LEFT && dir != LV_DIR_RIGHT) return;
+    if (drag_widget(lv_indev_get_active_obj())) return;
+    int at = -1;
+    for (int i = 0; i < PAGE_COUNT; i++) if (s_order[i] == s_page) at = i;
+    if (at < 0) return;
+    int step = dir == LV_DIR_LEFT ? 1 : -1;
+    for (int i = at + step; i >= 0 && i < PAGE_COUNT; i += step) {
+        if (page_on(s_order[i])) {
+            // The finger lifts on whatever is under it now: don't let that be a tap.
+            lv_indev_wait_release(indev);
+            ui_show_page(s_order[i]);
+            return;
+        }
+    }
+    (void)e;
+}
+
 // Page at position n of the default bar order: PAGE_* order, except that
 // Shortcuts and then Display come last.
 static int rail_page(int n)
@@ -605,7 +647,6 @@ void ui_set_layout(uint32_t mask)
 
 // Tab order in the bar: page indices, Home first. Starts as the order the tabs are
 // built in (Shortcuts last); the companion's [pages] list can change it.
-static uint8_t s_order[PAGE_COUNT];
 
 static void default_order(uint8_t *order)
 {
@@ -927,6 +968,7 @@ void ui_init(void)
     load_order();
     apply_layout();
     ui_show_page(PAGE_HOME);
+    lv_obj_add_event_cb(scr, swipe_cb, LV_EVENT_GESTURE, NULL);
     lv_timer_create(tick_cb, 1000, NULL);
     tick_cb(NULL);
 }

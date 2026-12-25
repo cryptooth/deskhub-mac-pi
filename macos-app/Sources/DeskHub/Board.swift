@@ -118,7 +118,7 @@ final class Board: @unchecked Sendable {
             }
         case "lock":
             // Control-Command-Q, as in the Apple menu; else sleep the display (locks if a password is set).
-            if Engine.run("/usr/bin/osascript", ["-e", "tell application \"System Events\" to keystroke \"q\" using {control down, command down}"]) == nil {
+            if Engine.appleScript("tell application \"System Events\" to keystroke \"q\" using {control down, command down}") == nil {
                 Engine.run("/usr/bin/pmset", ["displaysleepnow"])
             }
         case "media":
@@ -143,7 +143,7 @@ final class Board: @unchecked Sendable {
 
     @discardableResult
     static func osa(_ script: String) -> String {
-        (Engine.run("/usr/bin/osascript", ["-e", script], timeout: 4) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        (Engine.appleScript(script) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 

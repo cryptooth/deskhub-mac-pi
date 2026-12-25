@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 
 /// Shared pieces of the native companion: config.toml, logging, running tools.
 enum Engine {
@@ -69,6 +70,60 @@ enum Engine {
         }
         p.waitUntilExit()
         return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Run AppleScript inside DeskHub instead of starting /usr/bin/osascript.
+    ///
+    /// Each osascript launch registers with WindowServer as a new app. Polling it every second
+    /// (now playing, mute tile states) piled up ~300,000 launches in two days and is the prime
+    /// suspect for the WindowServer crashes that logged the user out. Scripts are compiled once
+    /// and run on the main thread, where NSAppleScript belongs. Returns nil on error.
+    @discardableResult
+    static func appleScript(_ source: String) -> String? {
+        let work = { () -> String? in
+            let script: NSAppleScript
+            if let s = scriptCache[source] {
+                script = s
+            } else {
+                // It now runs on the main thread: a hung app must not freeze DeskHub for the
+                // default two-minute Apple event timeout.
+                let text = source.contains("on run") ? source : "with timeout of 3 seconds\n\(source)\nend timeout"
+                guard let s = NSAppleScript(source: text) else { return nil }
+                var err: NSDictionary?
+                if !s.compileAndReturnError(&err) { return nil }
+                if scriptCache.count > 64 { scriptCache.removeAll() }
+                scriptCache[source] = s
+                script = s
+            }
+            var err: NSDictionary?
+            let out = script.executeAndReturnError(&err)
+            if err != nil { return nil }
+            // osascript printed booleans and numbers as text; keep callers' "true"/"42" checks working.
+            switch out.descriptorType {
+            case typeTrue: return "true"
+            case typeFalse: return "false"
+            case typeBoolean: return out.booleanValue ? "true" : "false"
+            case typeSInt16, typeSInt32, typeSInt64: return String(out.int32Value)
+            default: return out.stringValue ?? ""
+            }
+        }
+        if Thread.isMainThread { return work() }
+        // Not main.sync: the main thread can be waiting on one of our queues (system sleep
+        // handler), which would deadlock. Give up after 4 s like the old osascript timeout.
+        let box = ScriptResult()
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.main.async { box.value = work(); done.signal() }
+        return done.wait(timeout: .now() + 4) == .timedOut ? nil : box.value
+    }
+
+    private final class ScriptResult: @unchecked Sendable { var value: String? }
+
+    /// Compiled scripts, touched only on the main thread.
+    private static var scriptCache: [String: NSAppleScript] = [:]
+
+    /// True when an app with this bundle id is running (no process launch needed).
+    static func isRunning(_ bundleID: String) -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
     }
 
     /// Start a program and leave it running (for tiles and launches).

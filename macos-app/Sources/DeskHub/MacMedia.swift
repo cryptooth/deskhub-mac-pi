@@ -57,12 +57,13 @@ final class MacMedia: @unchecked Sendable {
         return info
     }
 
+    /// APPNAME is replaced with "Spotify" or "Music" (one compiled copy each).
     private static let script = """
-    on run argv
-      set appName to item 1 of argv
-      if application appName is not running then return ""
+    on run
+      set appName to "APPNAME"
       using terms from application "Music"
         tell application appName
+          with timeout of 3 seconds
           if player state is stopped then return ""
           set t to current track
           set out to (name of t) & linefeed & (artist of t) & linefeed & (album of t) & linefeed
@@ -74,14 +75,19 @@ final class MacMedia: @unchecked Sendable {
           end if
           set out to out & (player state is playing as string)
           return out
+          end timeout
         end tell
       end using terms from
     end run
     """
 
+    private static let players: [(name: String, bundle: String)] = [("Spotify", "com.spotify.client"), ("Music", "com.apple.Music")]
+
     private func readScript() -> [String: Any]? {
-        for app in ["Spotify", "Music"] {
-            guard let out = Engine.run("/usr/bin/osascript", ["-e", Self.script, app], timeout: 4) else { continue }
+        for (app, bundle) in Self.players {
+            // Asking a player that isn't running would launch it; checking costs nothing.
+            guard Engine.isRunning(bundle),
+                  let out = Engine.appleScript(Self.script.replacingOccurrences(of: "APPNAME", with: app)) else { continue }
             let lines = out.trimmingCharacters(in: .newlines).components(separatedBy: "\n")
             guard lines.count >= 6, !lines[0].isEmpty else { continue }
             func num(_ s: String) -> Double { Double(s.replacingOccurrences(of: ",", with: ".")) ?? 0 }
@@ -161,9 +167,9 @@ final class MacMedia: @unchecked Sendable {
         let app = scriptApp ?? "Music"
         let verbs = ["toggle": "playpause", "next": "next track", "prev": "previous track"]
         if let v = verbs[cmd] {
-            Engine.run("/usr/bin/osascript", ["-e", "tell application \"\(app)\" to \(v)"], timeout: 4)
+            Engine.appleScript("tell application \"\(app)\" to \(v)")
         } else if cmd == "seek" {
-            Engine.run("/usr/bin/osascript", ["-e", "tell application \"\(app)\" to set player position to \(value)"], timeout: 4)
+            Engine.appleScript("tell application \"\(app)\" to set player position to \(value)")
         }
     }
 
